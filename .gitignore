@@ -11,3 +11,5 @@ playwright-report/
 test-results/
 backups/
 bench-results/
+
+desktop.ini

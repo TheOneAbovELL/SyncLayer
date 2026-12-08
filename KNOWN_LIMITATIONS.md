@@ -17,6 +17,7 @@ Version 1.1.0, 2026-12-07. "Not implemented" means exactly that; "not verified" 
 
 ## 3. Functional limits
 * Offline: documents and tasks already opened on the device. Comments, files, dependencies, links, bulk edits and settings need a connection.
+* Live updates cover documents, presence and notifications only. Task boards, lists and member lists show other people's changes after the window is refocused (once the cached data is 15 seconds old), on navigation or on refresh; the events socket does not announce task or member changes.
 * Subtasks are one level deep. The timeline is read-only. No touch drag-and-drop on the board.
 * Comments attach to a whole document, not to selected text. No visual version diff.
 * Markdown export keeps text structure; images are referenced, not embedded.
