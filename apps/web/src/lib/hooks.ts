@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { api, getToken } from './api';
+import { api, getToken, refresh } from './api';
 
 export const useWorkspace = (id: string) => useQuery({ queryKey: ['ws', id], queryFn: () => api(`/workspaces/${id}`), enabled: !!id });
 export const useMembers = (id: string) =>
@@ -36,7 +36,8 @@ export function useEvents(workspaceId: string | undefined, onNotification: () =>
       stop = false,
       t: ReturnType<typeof setTimeout>,
       hb: ReturnType<typeof setInterval>,
-      tries = 0;
+      tries = 0,
+      reconnecting = false;
     const connect = () => {
       const tok = getToken();
       if (!tok || stop) {
@@ -44,8 +45,12 @@ export function useEvents(workspaceId: string | undefined, onNotification: () =>
         return;
       }
       ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}/events?token=${tok}`);
+      let opened = false;
       ws.onopen = () => {
+        opened = true;
         tries = 0;
+        if (reconnecting) onNotification(); // anything announced while disconnected
+        reconnecting = true;
         ws!.send(JSON.stringify({ type: 'hello', workspaceId }));
         hb = setInterval(() => ws?.readyState === 1 && ws.send(JSON.stringify({ type: 'ping' })), 20000);
       };
@@ -57,6 +62,8 @@ export function useEvents(workspaceId: string | undefined, onNotification: () =>
       ws.onclose = () => {
         clearInterval(hb);
         setOnline([]);
+        // rejected before opening usually means the access token expired while idle (hosts that cycle sockets hit this)
+        if (!stop && !opened && navigator.onLine) void refresh();
         if (!stop) t = setTimeout(connect, Math.min(1000 * 2 ** tries++, 15000));
       }; // exponential backoff
     };

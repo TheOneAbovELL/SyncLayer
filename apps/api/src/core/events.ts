@@ -5,6 +5,7 @@ import { EventEmitter } from 'node:events';
 import { Redis } from 'ioredis';
 import { config } from './config.js';
 import { logger } from './logger.js';
+import { background } from './runtime.js';
 
 export const bus = new EventEmitter();
 bus.setMaxListeners(0);
@@ -21,7 +22,7 @@ export function emitToUser(userId: string, event: string, payload: unknown, redi
     publisher.on('error', () => undefined);
   }
   // If publishing fails, still deliver to sockets in this process.
-  publisher.publish(CHANNEL, JSON.stringify({ userId, event, payload })).catch(() => local(userId, event, payload));
+  background(publisher.publish(CHANNEL, JSON.stringify({ userId, event, payload })).catch(() => local(userId, event, payload)));
 }
 
 /** Called by processes that hold sockets (the API): forwards published events to local listeners. */

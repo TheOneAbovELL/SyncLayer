@@ -1,4 +1,6 @@
 import mongoose from 'mongoose';
+import { attachDatabasePool } from '@vercel/functions';
+import { serverless } from './runtime.js';
 import { config } from './config.js';
 import { logger } from './logger.js';
 
@@ -14,8 +16,11 @@ export async function connectDb(uri = config.MONGODB_URI): Promise<void> {
     uri = rs.getUri();
     logger.warn('MONGODB_URI not set: using ephemeral in-memory MongoDB (data is lost on exit)');
   }
-  await mongoose.connect(uri, { serverSelectionTimeoutMS: 8000 });
-  await mongoose.syncIndexes();
+  await mongoose.connect(uri, { serverSelectionTimeoutMS: 8000, ...(serverless && { maxPoolSize: 10, maxIdleTimeMS: 5000 }) });
+  if (serverless)
+    attachDatabasePool(mongoose.connection.getClient() as never); // closes idle connections before the instance sleeps
+  // On Vercel every cold start would repeat this: the first migration already builds the indexes, later ones add to them.
+  else await mongoose.syncIndexes();
 }
 export async function disconnectDb(): Promise<void> {
   await mongoose.disconnect();

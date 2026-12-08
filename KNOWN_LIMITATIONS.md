@@ -31,5 +31,10 @@ Version 1.1.0, 2026-12-07. "Not implemented" means exactly that; "not verified" 
 * Rotating `JWT_REFRESH_SECRET` makes stored two-factor secrets unreadable; users then need a recovery code.
 * After an offline sign-out the server session is revoked only once the server is reachable.
 
-## 5. Security gaps
+## 5. Vercel
+* Prepared and tested locally, **never deployed**: see `docs/15-OPERATIONS/VERCEL-DEPLOYMENT.md`.
+* WebSockets are ended by the platform (after 5 minutes on the free plan) and reconnect. Files are limited to 4 MB.
+* No worker: retries and reminders need site traffic or the daily scheduled request.
+
+## 6. Security gaps
 No antivirus scanning of uploads, no tamper-evident audit log, no independent penetration test.

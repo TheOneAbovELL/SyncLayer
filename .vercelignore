@@ -1,0 +1,12 @@
+# Never uploaded by a command-line deployment (Git deployments only see committed files).
+.env
+.env.*
+!.env.example
+node_modules
+backups
+uploads
+dist
+.mongo-data
+docs
+test-results
+playwright-report

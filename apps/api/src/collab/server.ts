@@ -13,6 +13,9 @@ import { logger } from '../core/logger.js';
 import { bus } from '../core/events.js';
 import { presence } from './presence.js';
 import { metrics } from '../core/metrics.js';
+import { config } from '../core/config.js';
+import { background } from '../core/runtime.js';
+import { createRelay, RELAY, type RelayKind } from './relay.js';
 
 const MSG_SYNC = 0,
   MSG_AWARENESS = 1,
@@ -34,6 +37,30 @@ interface Room {
 }
 const rooms = new Map<string, Room>();
 
+/** Rooms for the same document on other server instances (only with Redis configured). */
+const relay = createRelay(config.REDIS_URL, { message: onRelay, resumed: () => rooms.forEach((r) => void reload(r)) });
+
+function onRelay(docId: string, kind: RelayKind, payload: Uint8Array) {
+  const room = rooms.get(docId);
+  if (!room || room.closed) return;
+  if (kind === RELAY.update) Y.applyUpdate(room.ydoc, payload, 'relay');
+  else if (kind === RELAY.awareness) awarenessProtocol.applyAwarenessUpdate(room.awareness, payload, 'relay');
+  else if (kind === RELAY.close) closeLocal(docId);
+  else if (kind === RELAY.who) {
+    // another instance just opened this document: tell it who is here
+    const ids = [...room.conns.values()].flatMap((c) => [...c.clientIds]);
+    if (ids.length) void relay.publish(docId, RELAY.awareness, awarenessProtocol.encodeAwarenessUpdate(room.awareness, ids));
+  }
+}
+
+/** Reads the stored state again, which covers updates relayed while the subscription was down. */
+async function reload(room: Room) {
+  const stored = await loadState(room.id).catch(() => null);
+  if (!stored) return;
+  if (!room.closed) Y.applyUpdate(room.ydoc, Y.encodeStateAsUpdate(stored), 'relay');
+  stored.destroy();
+}
+
 function getRoom(id: string): Room {
   const r = rooms.get(id);
   if (r) return r;
@@ -41,12 +68,25 @@ function getRoom(id: string): Room {
   const awareness = new awarenessProtocol.Awareness(ydoc);
   awareness.setLocalState(null); // server holds no presence of its own
   const room: Room = { id, ydoc, awareness, conns: new Map(), dirty: false, closed: false, pending: new Set(), ready: Promise.resolve() };
-  room.ready = loadState(id).then((loaded) => {
-    Y.applyUpdate(ydoc, Y.encodeStateAsUpdate(loaded), 'load');
-    loaded.destroy();
-  });
+  // Subscribe before loading, so nothing published during the load is missed.
+  room.ready = relay
+    .join(id)
+    .then(() => loadState(id))
+    .then((loaded) => {
+      Y.applyUpdate(ydoc, Y.encodeStateAsUpdate(loaded), 'load');
+      loaded.destroy();
+      void relay.publish(id, RELAY.who);
+    });
   ydoc.on('update', (update: Uint8Array, origin: unknown) => {
     if (origin === 'load') return;
+    const enc = encoding.createEncoder();
+    encoding.writeVarUint(enc, MSG_SYNC);
+    sync.writeUpdate(enc, update);
+    const msg = encoding.toUint8Array(enc);
+    if (origin === 'relay') {
+      for (const c of room.conns.keys()) send(c, msg); // the sending instance stores it
+      return;
+    }
     room.dirty = true;
     const who = origin instanceof Object && 'userId' in (origin as object) ? (origin as { userId: string }).userId : undefined;
     // Persist before fan-out is not required for CRDT convergence; failure is logged + counted and the update remains in memory/other clients.
@@ -60,10 +100,7 @@ function getRoom(id: string): Room {
     );
     room.pending.add(p);
     void p.finally(() => room.pending.delete(p));
-    const enc = encoding.createEncoder();
-    encoding.writeVarUint(enc, MSG_SYNC);
-    sync.writeUpdate(enc, update);
-    const msg = encoding.toUint8Array(enc);
+    background(relay.publish(id, RELAY.update, update));
     for (const c of room.conns.keys()) send(c, msg);
   });
   awareness.on('update', ({ added, updated, removed }: { added: number[]; updated: number[]; removed: number[] }, origin: unknown) => {
@@ -80,6 +117,8 @@ function getRoom(id: string): Room {
     encoding.writeVarUint8Array(enc, awarenessProtocol.encodeAwarenessUpdate(awareness, changed));
     const msg = encoding.toUint8Array(enc);
     for (const c of room.conns.keys()) send(c, msg);
+    // pass on what our own sockets did (including their departure); not what arrived from elsewhere or merely timed out
+    if (origin instanceof WebSocket || origin === null) void relay.publish(id, RELAY.awareness, awarenessProtocol.encodeAwarenessUpdate(awareness, changed));
   });
   rooms.set(id, room);
   return room;
@@ -91,9 +130,25 @@ function send(ws: WebSocket, msg: Uint8Array) {
     });
 }
 
-/** Disconnects every editor of a document (it was moved to the trash). */
-export function closeRoom(docId: string) {
+function closeLocal(docId: string) {
   for (const ws of rooms.get(docId)?.conns.keys() ?? []) ws.close(4403, 'document removed');
+}
+/** Disconnects every editor of a document (it was moved to the trash), on every instance. */
+export function closeRoom(docId: string) {
+  closeLocal(docId);
+  background(relay.publish(docId, RELAY.close));
+}
+
+/** Saves the search text and frees a room nobody is connected to. */
+async function evictIfIdle(room: Room) {
+  if (room.conns.size || room.closed) return;
+  await flushPlainText(room);
+  await Promise.all([...room.pending]);
+  if (room.conns.size || room.closed) return;
+  room.closed = true;
+  rooms.delete(room.id);
+  relay.leave(room.id);
+  room.ydoc.destroy();
 }
 
 /** Server-side restore: applied to the live room so connected editors converge. */
@@ -105,7 +160,9 @@ export async function restoreIntoRoom(docId: string, state: Uint8Array, userId: 
     await room.ready;
   }
   applySnapshotTo(room.ydoc, state); // origin 'restore' -> persisted via update handler
+  await Promise.all([...room.pending]); // stored before the request is answered
   void userId;
+  background(evictIfIdle(room));
 }
 
 async function flushPlainText(room: Room) {
@@ -152,6 +209,7 @@ export function attachCollab(server: Server) {
       wss.clients.forEach((c) => c.close(1001));
       wss.close();
       rooms.clear();
+      relay.stop();
     },
   };
 }
@@ -233,14 +291,7 @@ async function onCollab(ws: WebSocket, docId: string, userId: string, write: boo
     metrics.collabConnections--;
     room.conns.delete(ws);
     awarenessProtocol.removeAwarenessStates(room.awareness, [...conn.clientIds], null);
-    if (!room.conns.size)
-      void flushPlainText(room).then(() => {
-        if (!room.conns.size) {
-          room.closed = true;
-          rooms.delete(docId);
-          room.ydoc.destroy();
-        }
-      });
+    background(evictIfIdle(room));
   });
   // Initial sync: step1 (server state vector) + current awareness
   const enc = encoding.createEncoder();

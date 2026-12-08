@@ -3,6 +3,7 @@ import { OutboxJob, Task, Membership, User } from '../models/index.js';
 import { deliverMail, type Mail } from './mailer.js';
 import { config } from './config.js';
 import { logger } from './logger.js';
+import { background } from './runtime.js';
 import { notify } from '../modules/services.js';
 import { purgeExpiredTrash } from '../modules/trash.js';
 
@@ -87,6 +88,32 @@ export async function runReminders(now = new Date()): Promise<number> {
     }
   }
   return sent;
+}
+
+/** Everything the worker does, once. For hosts without a worker process (called by a scheduled request). */
+export async function runJobsOnce() {
+  const delivered = await drain();
+  const reminders = await runReminders();
+  await purgeExpiredTrash();
+  return { delivered, reminders };
+}
+
+let lastDrain = 0;
+let lastPeriodic = 0;
+/**
+ * Piggybacks the jobs on ordinary traffic where nothing runs between requests: retries every 30 s, reminders and trash
+ * purge at the reminder interval. Jobs are claimed atomically, so several instances doing this is harmless.
+ */
+export function runDueJobs(now = Date.now()) {
+  if (now - lastDrain >= 30_000) {
+    lastDrain = now;
+    background(drain());
+  }
+  if (now - lastPeriodic >= config.REMINDER_INTERVAL_MS) {
+    lastPeriodic = now;
+    background(runReminders());
+    background(purgeExpiredTrash());
+  }
 }
 
 let timers: NodeJS.Timeout[] = [];

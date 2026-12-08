@@ -11,13 +11,16 @@ const schema = z.object({
   JWT_ACCESS_SECRET: z.string().optional(),
   JWT_REFRESH_SECRET: z.string().optional(),
   COOKIE_SECRET: z.string().optional(),
-  STORAGE_DRIVER: z.enum(['local', 's3']).default('local'),
+  STORAGE_DRIVER: z.enum(['local', 's3', 'mongo']).default('local'), // mongo = file bytes in the database (small files, no extra service)
   UPLOAD_DIR: z.string().default('uploads'),
   // S3-compatible storage (AWS S3, MinIO, R2). Credentials come from the standard AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY variables.
   S3_BUCKET: z.string().optional(),
   S3_REGION: z.string().default('us-east-1'),
   S3_ENDPOINT: z.string().optional(), // omit for AWS; set for MinIO/R2
   S3_FORCE_PATH_STYLE: z.enum(['true', 'false']).default('true'),
+  S3_ACCESS_KEY_ID: z.string().optional(), // for hosts that reserve the AWS_* names; otherwise the AWS variables are used
+  S3_SECRET_ACCESS_KEY: z.string().optional(),
+  CRON_SECRET: z.string().optional(), // enables GET /api/cron/jobs for hosts without an always-running worker
   MAX_UPLOAD_BYTES: z.coerce.number().default(10 * 1024 * 1024),
   WORKSPACE_QUOTA_BYTES: z.coerce.number().default(500 * 1024 * 1024),
   MAIL_DRIVER: z.enum(['mock', 'smtp']).default('mock'),
@@ -41,8 +44,32 @@ const schema = z.object({
 
 export type Config = z.infer<typeof schema> & { jwtAccess: string; jwtRefresh: string };
 
-export function loadConfig(env: NodeJS.ProcessEnv = process.env): Config {
+const MB = 1024 * 1024;
+/** Vercel rejects request bodies over 4.5 MB, keeps no files on disk, and tells the app its own public address. */
+function vercelDefaults(env: NodeJS.ProcessEnv): NodeJS.ProcessEnv {
+  const host = env.VERCEL_PROJECT_PRODUCTION_URL || env.VERCEL_URL;
+  const url = host ? `https://${host}` : undefined;
+  const set = Object.fromEntries(Object.entries(env).filter(([, v]) => v !== ''));
+  return {
+    STORAGE_DRIVER: 'mongo',
+    MAIL_DRIVER: env.SMTP_HOST ? 'smtp' : 'mock',
+    APP_URL: url,
+    CORS_ORIGIN: url,
+    MAX_UPLOAD_BYTES: String(4 * MB),
+    WORKSPACE_QUOTA_BYTES: String(50 * MB),
+    ...set,
+    NODE_ENV: 'production',
+  };
+}
+
+export function loadConfig(input: NodeJS.ProcessEnv = process.env): Config {
+  const env = input.VERCEL ? vercelDefaults(input) : input;
   const c = schema.parse(env);
+  if (env.VERCEL) {
+    if (!/^rediss?:\/\//.test(c.REDIS_URL ?? '')) throw new Error('On Vercel REDIS_URL is required and must start with redis:// or rediss:// (not the https REST address)');
+    if (c.STORAGE_DRIVER === 'local') throw new Error('On Vercel files cannot be kept on disk: use STORAGE_DRIVER=mongo or s3');
+    if (c.MAX_UPLOAD_BYTES > 4 * MB) throw new Error('On Vercel MAX_UPLOAD_BYTES cannot exceed 4194304');
+  }
   const prod = c.NODE_ENV === 'production';
   if (c.STORAGE_DRIVER === 's3' && !c.S3_BUCKET) throw new Error('STORAGE_DRIVER=s3 requires S3_BUCKET');
   if (prod) {

@@ -1,4 +1,9 @@
 # Changelog
+## Unreleased
+Added: Vercel deployment (`vercel.json`, one function for the API and WebSockets); a Redis relay so editors of one document on different server instances stay in step; `mongo` file storage; scheduled-job endpoint; shared rate-limit counters on Vercel; a two-instance test.
+Changed: Node is pinned to 22.x; an events connection rejected for an expired token now refreshes the session; oversized uploads are also refused in the browser.
+Not verified: a real Vercel deployment.
+
 ## 1.1.0 - 2026-12-07 (product release; unpublished)
 Added: offline task creation and editing with field-level merge and conflict reporting; trash with restore, undo and 30-day purge; one-click email links; TOTP two-factor sign-in with recovery codes; sample workspace; document-task linking and "task from selection"; labels, subtasks and bulk edit UI; timeline view; command palette; Markdown and print export; live events across processes via Redis; HTTPS production overlay; new design system, motion, landing and sign-in screens.
 Changed: deleting a task or document now moves it to the trash; Ctrl/Cmd+K opens the command palette ("/" focuses search).

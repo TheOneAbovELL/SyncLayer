@@ -12,7 +12,8 @@ import { errorHandler } from './core/http.js';
 import { HttpError } from './core/errors.js';
 import { metrics, renderMetrics } from './core/metrics.js';
 import { outbox } from './core/mailer.js';
-import { drain } from './core/worker.js';
+import { drain, runJobsOnce } from './core/worker.js';
+import { limiterStore } from './core/ratelimit.js';
 import { authRouter, userRouter } from './modules/auth.js';
 import { workspaceRouter, invitationRouter } from './modules/workspaces.js';
 import { projectRouter } from './modules/projects.js';
@@ -77,8 +78,21 @@ export function createApp() {
       standardHeaders: true,
       legacyHeaders: false,
       handler: (_q, _r, next) => next(new HttpError(429, 'rate_limited', 'Too many requests')),
+      ...limiterStore('api'),
     }),
   );
+
+  // Scheduled jobs for hosts without a worker process. Vercel Cron sends the secret as a bearer token.
+  app.get('/api/cron/jobs', async (req, res, next) => {
+    const expected = Buffer.from(`Bearer ${config.CRON_SECRET}`);
+    const given = Buffer.from(req.headers.authorization ?? '');
+    if (!config.CRON_SECRET || given.length !== expected.length || !crypto.timingSafeEqual(given, expected)) return next(new HttpError(404, 'not_found', 'Route not found'));
+    try {
+      res.json(await runJobsOnce());
+    } catch (e) {
+      next(e);
+    }
+  });
 
   const v1 = express.Router();
   v1.use('/auth', authRouter);

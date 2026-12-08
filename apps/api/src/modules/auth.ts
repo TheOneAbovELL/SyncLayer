@@ -1,5 +1,6 @@
 import { Router, type Response, type Request } from 'express';
 import rateLimit from 'express-rate-limit';
+import { limiterStore } from '../core/ratelimit.js';
 import multer from 'multer';
 import { profileSchema, registerSchema, loginSchema, changePasswordSchema, forgotSchema, resetSchema, totpSetupSchema, totpCodeSchema, totpDisableSchema } from '@synclayer/shared';
 import crypto from 'node:crypto';
@@ -28,6 +29,7 @@ const authLimiter = rateLimit({
   legacyHeaders: false,
   skip: () => config.NODE_ENV === 'test',
   handler: (_q, _r, next) => next(new HttpError(429, 'rate_limited', 'Too many attempts, try later')),
+  ...limiterStore('auth'),
 });
 
 async function issueSession(req: Request, res: Response, userId: string, family = randomToken(12)) {

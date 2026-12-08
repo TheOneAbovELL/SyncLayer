@@ -1,6 +1,7 @@
 import nodemailer, { type Transporter } from 'nodemailer';
 import { config } from './config.js';
 import { logger } from './logger.js';
+import { background, serverless } from './runtime.js';
 
 export interface Mail {
   to: string;
@@ -43,4 +44,6 @@ export async function sendMail(m: Mail, dedupeKey?: string): Promise<void> {
     if ((e as { code?: number }).code !== 11000) throw e;
   }
   if (config.NODE_ENV === 'test') (await import('./worker.js')).kick();
+  // no worker process on Vercel: deliver right after this response
+  else if (serverless) background((await import('./worker.js')).drain());
 }

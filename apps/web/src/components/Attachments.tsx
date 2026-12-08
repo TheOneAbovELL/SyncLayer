@@ -16,9 +16,13 @@ interface FileRow {
   createdAt: string;
 }
 const ACCEPT = 'image/png,image/jpeg,image/gif,image/webp,application/pdf,text/plain';
+// Matches the server's MAX_UPLOAD_BYTES; hosted builds set it lower (see scripts/vercel-build.mjs).
+const MAX_MB = Number(import.meta.env.VITE_MAX_UPLOAD_MB ?? 10);
 
 /** Uploads one file with the real multipart API and surfaces the server's validation errors (type, size, quota). */
 export async function uploadFile(wid: string, file: File, target?: { type: 'task' | 'document'; id: string }) {
+  // checked here too: some hosts reject an oversized request before the server can explain why
+  if (file.size > MAX_MB * 1024 * 1024) throw new ApiError(413, 'too_large', `Files can be at most ${MAX_MB} MB`);
   const form = new FormData();
   if (target) {
     form.set('targetType', target.type);
@@ -110,7 +114,7 @@ export function Attachments({ wid, taskId, role }: { wid: string; taskId: string
           ))}
         </ul>
       ) : (
-        <p className="text-sm text-muted mt-2">No attachments. PNG, JPEG, GIF, WebP, PDF or plain text, up to 10 MB.</p>
+        <p className="text-sm text-muted mt-2">No attachments. PNG, JPEG, GIF, WebP, PDF or plain text, up to {MAX_MB} MB.</p>
       )}
       <Confirm
         open={!!del}

@@ -1,6 +1,7 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import mongoose from 'mongoose';
 import type { S3Client } from '@aws-sdk/client-s3';
 import { config } from '../core/config.js';
 
@@ -43,6 +44,24 @@ class LocalStorage implements Storage {
   }
 }
 
+/** File bytes in MongoDB, for hosts without a disk. Each file is one record, so it suits the small limit used there. */
+class MongoStorage implements Storage {
+  private col() {
+    return mongoose.connection.db!.collection<{ _id: string; data: { buffer: Uint8Array }; mime: string }>('blobs');
+  }
+  async put(key: string, data: Buffer, mime: string) {
+    await this.col().replaceOne({ _id: key }, { data: new mongoose.mongo.Binary(data), mime }, { upsert: true });
+  }
+  async get(key: string) {
+    const found = await this.col().findOne({ _id: key });
+    if (!found) throw new BlobMissingError(key);
+    return Buffer.from(found.data.buffer);
+  }
+  async del(key: string) {
+    await this.col().deleteOne({ _id: key });
+  }
+}
+
 /** S3-compatible adapter (AWS S3, MinIO, R2). Verified against a local S3-compatible server (RustFS) by test/storage.test.ts (see docs/15-OPERATIONS). */
 class S3Storage implements Storage {
   private client?: S3Client;
@@ -51,7 +70,8 @@ class S3Storage implements Storage {
   private async c() {
     if (!this.client) {
       const { S3Client } = await this.sdk;
-      this.client = new S3Client({ region: config.S3_REGION, endpoint: config.S3_ENDPOINT, forcePathStyle: config.S3_FORCE_PATH_STYLE === 'true' });
+      const credentials = config.S3_ACCESS_KEY_ID ? { accessKeyId: config.S3_ACCESS_KEY_ID, secretAccessKey: config.S3_SECRET_ACCESS_KEY ?? '' } : undefined;
+      this.client = new S3Client({ region: config.S3_REGION, endpoint: config.S3_ENDPOINT, forcePathStyle: config.S3_FORCE_PATH_STYLE === 'true', credentials });
     }
     return this.client;
   }
@@ -75,5 +95,6 @@ class S3Storage implements Storage {
     await (await this.c()).send(new DeleteObjectCommand({ Bucket: this.bucket, Key: key }));
   }
 }
-export const storage: Storage = config.STORAGE_DRIVER === 's3' ? new S3Storage() : new LocalStorage();
+export const createStorage = (driver: typeof config.STORAGE_DRIVER): Storage => (driver === 's3' ? new S3Storage() : driver === 'mongo' ? new MongoStorage() : new LocalStorage());
+export const storage: Storage = createStorage(config.STORAGE_DRIVER);
 export const newKey = () => crypto.randomBytes(24).toString('hex');
