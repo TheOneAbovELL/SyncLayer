@@ -1,0 +1,32 @@
+
+Running 2 tests using 1 worker
+
+[1/2] [webkit] › e2e\keyboard.spec.ts:5:1 › core workflows are usable with the keyboard alone
+[2/2] [webkit] › e2e\offline.spec.ts:9:1 › offline edit survives a browser refresh, then syncs on reconnect and merges with a concurrent edit
+[WebServer] 4:11:58 pm [vite] ws proxy error:
+[WebServer] Error: write ECONNRESET
+[WebServer]     at afterWriteDispatched (node:internal/stream_base_commons:159:15)
+[WebServer]     at writeGeneric (node:internal/stream_base_commons:150:3)
+[WebServer]     at Socket._writeGeneric (node:net:966:11)
+[WebServer]     at Socket._write (node:net:978:8)
+[WebServer]     at writeOrBuffer (node:internal/streams/writable:572:12)
+[WebServer]     at _write (node:internal/streams/writable:501:10)
+[WebServer]     at Writable.write (node:internal/streams/writable:510:10)
+[WebServer]     at writeChunk (file:///C:/Users/omjee/OneDrive/Desktop/SyncLayer/node_modules/vite/dist/node/chunks/config.js:21863:13)
+[WebServer]     at IncomingMessage.<anonymous> (file:///C:/Users/omjee/OneDrive/Desktop/SyncLayer/node_modules/vite/dist/node/chunks/config.js:21873:6)
+[WebServer]     at IncomingMessage.emit (node:events:531:35)
+
+[WebServer] 4:11:58 pm [vite] ws proxy socket error:
+[WebServer] Error: write ECONNRESET
+[WebServer]     at afterWriteDispatched (node:internal/stream_base_commons:159:15)
+[WebServer]     at writeGeneric (node:internal/stream_base_commons:150:3)
+[WebServer]     at Socket._writeGeneric (node:net:966:11)
+[WebServer]     at Socket._write (node:net:978:8)
+[WebServer]     at writeOrBuffer (node:internal/streams/writable:572:12)
+[WebServer]     at _write (node:internal/streams/writable:501:10)
+[WebServer]     at Writable.write (node:internal/streams/writable:510:10)
+[WebServer]     at writeChunk (file:///C:/Users/omjee/OneDrive/Desktop/SyncLayer/node_modules/vite/dist/node/chunks/config.js:21863:13)
+[WebServer]     at IncomingMessage.<anonymous> (file:///C:/Users/omjee/OneDrive/Desktop/SyncLayer/node_modules/vite/dist/node/chunks/config.js:21873:6)
+[WebServer]     at IncomingMessage.emit (node:events:531:35)
+
+  2 passed (1.2m)

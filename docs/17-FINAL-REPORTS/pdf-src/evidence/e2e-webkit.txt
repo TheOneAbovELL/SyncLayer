@@ -1,0 +1,74 @@
+
+Running 10 tests using 1 worker
+
+[1/10] [webkit] › e2e\app.spec.ts:4:1 › registration → onboarding → first document, synced to the server
+[2/10] [webkit] › e2e\app.spec.ts:18:1 › project board: create task, change status with the keyboard, shows in list and overview
+[3/10] [webkit] › e2e\app.spec.ts:29:1 › drag and drop moves a card between columns
+[4/10] [webkit] › e2e\app.spec.ts:38:1 › permissions: outsider cannot open a private workspace document; viewer sees read-only
+[5/10] [webkit] › e2e\app.spec.ts:45:1 › two users edit the same document concurrently; both edits survive and converge
+[6/10] [webkit] › e2e\app.spec.ts:60:1 › restoring a version while another user is editing propagates live
+[7/10] [webkit] › e2e\keyboard.spec.ts:5:1 › core workflows are usable with the keyboard alone
+  1) [webkit] › e2e\keyboard.spec.ts:5:1 › core workflows are usable with the keyboard alone ───────
+
+    Error: worker process exited unexpectedly (code=143, signal=null)
+
+    Error Context: ..\..\..\..\..\AppData\Local\Temp\pw3\keyboard-core-workflows-are-usable-with-the-keyboard-alone-webkit\error-context.md
+
+
+[WebServer] npm error Lifecycle script `dev` failed with error:
+
+[WebServer] npm error code 143
+[WebServer] npm error path C:\Users\omjee\OneDrive\Desktop\SyncLayer\apps\web
+[WebServer] npm error workspace @synclayer/web@0.1.0
+[WebServer] npm error location C:\Users\omjee\OneDrive\Desktop\SyncLayer\apps\web
+[WebServer] npm error command failed
+[WebServer] npm error command C:\WINDOWS\system32\cmd.exe /d /s /c vite
+
+[8/10] [webkit] › e2e\offline.spec.ts:9:1 › offline edit survives a browser refresh, then syncs on reconnect and merges with a concurrent edit
+[WebServer] npm error Lifecycle script `dev` failed with error:
+
+[WebServer] npm error code 143
+[WebServer] npm error path C:\Users\omjee\OneDrive\Desktop\SyncLayer\apps\api
+
+[WebServer] npm error workspace @synclayer/api@0.1.0
+
+[WebServer] npm error location C:\Users\omjee\OneDrive\Desktop\SyncLayer\apps\api
+[WebServer] npm error command failed
+[WebServer] npm error command C:\WINDOWS\system32\cmd.exe /d /s /c tsx watch --env-file-if-exists=../../.env src/server.ts
+
+  2) [webkit] › e2e\offline.spec.ts:9:1 › offline edit survives a browser refresh, then syncs on reconnect and merges with a concurrent edit 
+
+    Error: apiRequestContext.post: read ECONNRESET
+    Call log:
+      - → POST http://localhost:4000/api/v1/auth/register
+        - user-agent: Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/27.2 Safari/605.1.15
+        - accept: */*
+        - accept-encoding: gzip,deflate,br
+        - content-type: application/json
+        - content-length: 85
+
+
+       at helpers.ts:29
+
+      27 |   const reg = async (name: string) => {
+      28 |     const email = `${name.toLowerCase()}${uniq()}@e2e.test`;
+    > 29 |     const r = await ctx.post(`${API}/auth/register`, { data: { email, name, password: PW } });
+         |                         ^
+      30 |     const b = await r.json();
+      31 |     return { email, id: b.user.id as string, h: { Authorization: `Bearer ${b.accessToken}` } };
+      32 |   };
+        at reg (C:\Users\omjee\OneDrive\Desktop\SyncLayer\apps\web\e2e\helpers.ts:29:25)
+        at seed (C:\Users\omjee\OneDrive\Desktop\SyncLayer\apps\web\e2e\helpers.ts:33:23)
+        at C:\Users\omjee\OneDrive\Desktop\SyncLayer\apps\web\e2e\offline.spec.ts:10:13
+
+    Error Context: ..\..\..\..\..\AppData\Local\Temp\pw3\offline-offline-edit-survi-2a618-rges-with-a-concurrent-edit-webkit\error-context.md
+
+    attachment #2: trace (application/zip) ─────────────────────────────────────────────────────────
+    ..\..\..\..\..\AppData\Local\Temp\pw3\offline-offline-edit-survi-2a618-rges-with-a-concurrent-edit-webkit\trace.zip
+    Usage:
+
+        npx playwright show-trace ..\..\..\..\..\AppData\Local\Temp\pw3\offline-offline-edit-survi-2a618-rges-with-a-concurrent-edit-webkit\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+

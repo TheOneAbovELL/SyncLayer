@@ -1,0 +1,44 @@
+
+> synclayer@0.1.0 build
+> npm run build -w @synclayer/shared && npm run build -w @synclayer/api && npm run build -w @synclayer/web
+
+
+> @synclayer/shared@0.1.0 build
+> echo shared is consumed from source
+
+shared is consumed from source
+
+> @synclayer/api@0.1.0 build
+> tsc -p tsconfig.build.json
+
+
+> @synclayer/web@0.1.0 build
+> tsc -p . --noEmit && vite build
+
+[36mvite v7.3.8 [32mbuilding client environment for production...[36m[39m
+transforming...
+[33m../../node_modules/zod/v4/core/util.js (400:0): A comment
+
+"// Wrapped in a `@__PURE__` IIFE: esbuild never tree-shakes a top-level initializer that contains a member access on `Number`, so the bare object literal survived into every bundle."
+
+in "../../node_modules/zod/v4/core/util.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.[39m
+[33m../../node_modules/zod/v4/core/regexes.js (74:0): A comment
+
+"/** Anchors a pattern source. The interpolation lives here rather than at the call site because
+ * esbuild will not drop a `@__PURE__` call whose own argument interpolates a variable, but it
+ * will drop `anchor(dateSource)`. Keeping it inline pinned `date` into every bundle. */"
+
+in "../../node_modules/zod/v4/core/regexes.js" contains an annotation that Rollup cannot interpret due to the position of the comment. The comment will be removed to avoid issues.[39m
+[32m✓[39m 1913 modules transformed.
+rendering chunks...
+computing gzip size...
+[2mdist/[22m[32mindex.html                 [39m[1m[2m  0.88 kB[22m[1m[22m[2m │ gzip:   0.52 kB[22m
+[2mdist/[22m[35massets/index-DQRaoOFc.css  [39m[1m[2m 33.67 kB[22m[1m[22m[2m │ gzip:   7.00 kB[22m
+[2mdist/[22m[36massets/index-26c2oytZ.js   [39m[1m[2m462.30 kB[22m[1m[22m[2m │ gzip: 142.28 kB[22m
+[2mdist/[22m[36massets/docs-BVf4ThMV.js    [39m[1m[33m534.14 kB[39m[22m[2m │ gzip: 169.94 kB[22m
+[33m
+(!) Some chunks are larger than 500 kB after minification. Consider:
+- Using dynamic import() to code-split the application
+- Use build.rollupOptions.output.manualChunks to improve chunking: https://rollupjs.org/configuration-options/#output-manualchunks
+- Adjust chunk size limit for this warning via build.chunkSizeWarningLimit.[39m
+[32m✓ built in 16.20s[39m

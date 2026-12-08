@@ -1,0 +1,2677 @@
+{
+ "openapi": "3.0.3",
+ "info": {
+  "title": "SyncLayer API",
+  "version": "1.1.0",
+  "description": "Generated from route sources. Schemas for bodies live in packages/shared (Zod)."
+ },
+ "servers": [
+  {
+   "url": "/api/v1"
+  }
+ ],
+ "components": {
+  "securitySchemes": {
+   "bearerAuth": {
+    "type": "http",
+    "scheme": "bearer"
+   }
+  }
+ },
+ "paths": {
+  "/auth/2fa/disable": {
+   "post": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "POST /auth/2fa/disable",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "x-required-permission": "authenticated user",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Validation error"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/auth/2fa/enable": {
+   "post": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "POST /auth/2fa/enable",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "x-required-permission": "authenticated user",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Validation error"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/auth/2fa/setup": {
+   "post": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "POST /auth/2fa/setup",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "x-required-permission": "authenticated user",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Validation error"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/auth/change-password": {
+   "post": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "POST /auth/change-password",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "x-required-permission": "authenticated user",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Validation error"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/auth/deactivate": {
+   "post": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "POST /auth/deactivate",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "x-required-permission": "authenticated user",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Validation error"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/auth/forgot-password": {
+   "post": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "POST /auth/forgot-password",
+    "security": [],
+    "x-required-permission": "public",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Validation error"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/auth/login": {
+   "post": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "POST /auth/login",
+    "security": [],
+    "x-required-permission": "public",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Validation error"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/auth/logout": {
+   "post": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "POST /auth/logout",
+    "security": [],
+    "x-required-permission": "public",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Validation error"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/auth/me": {
+   "get": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "GET /auth/me",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "x-required-permission": "authenticated user",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Validation error"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   },
+   "patch": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "PATCH /auth/me",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "x-required-permission": "authenticated user",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Validation error"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/auth/me/avatar": {
+   "delete": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "DELETE /auth/me/avatar",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "x-required-permission": "authenticated user",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Validation error"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "POST /auth/me/avatar",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "x-required-permission": "authenticated user",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Validation error"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/auth/refresh": {
+   "post": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "POST /auth/refresh",
+    "security": [],
+    "x-required-permission": "public",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Validation error"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/auth/register": {
+   "post": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "POST /auth/register",
+    "security": [],
+    "x-required-permission": "public",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Validation error"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/auth/reset-password": {
+   "post": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "POST /auth/reset-password",
+    "security": [],
+    "x-required-permission": "public",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Validation error"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/auth/sessions": {
+   "get": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "GET /auth/sessions",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "x-required-permission": "authenticated user",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Validation error"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/auth/sessions/{id}": {
+   "delete": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "DELETE /auth/sessions/{id}",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "x-required-permission": "authenticated user",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Validation error"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/auth/verify-email": {
+   "post": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "POST /auth/verify-email",
+    "security": [],
+    "x-required-permission": "public",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Validation error"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/invitations/accept": {
+   "post": {
+    "tags": [
+     "workspaces"
+    ],
+    "summary": "POST /invitations/accept",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "x-required-permission": "authenticated user",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Validation error"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/invitations/mine": {
+   "get": {
+    "tags": [
+     "workspaces"
+    ],
+    "summary": "GET /invitations/mine",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "x-required-permission": "authenticated user",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Validation error"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/notifications": {
+   "get": {
+    "tags": [
+     "notifications"
+    ],
+    "summary": "GET /notifications",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "x-required-permission": "authenticated user",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Validation error"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/notifications/{id}/read": {
+   "post": {
+    "tags": [
+     "notifications"
+    ],
+    "summary": "POST /notifications/{id}/read",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "x-required-permission": "authenticated user",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Validation error"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/notifications/read-all": {
+   "post": {
+    "tags": [
+     "notifications"
+    ],
+    "summary": "POST /notifications/read-all",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "x-required-permission": "authenticated user",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Validation error"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/users/{userId}/avatar": {
+   "get": {
+    "tags": [
+     "auth"
+    ],
+    "summary": "GET /users/{userId}/avatar",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "x-required-permission": "authenticated user",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Validation error"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/workspaces": {
+   "get": {
+    "tags": [
+     "workspaces"
+    ],
+    "summary": "GET /workspaces",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "x-required-permission": "authenticated user",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Validation error"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "workspaces"
+    ],
+    "summary": "POST /workspaces",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "x-required-permission": "authenticated user",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Validation error"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/workspaces/{workspaceId}": {
+   "delete": {
+    "tags": [
+     "workspaces"
+    ],
+    "summary": "DELETE /workspaces/{workspaceId}",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "x-required-permission": "content.read",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Validation error"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   },
+   "get": {
+    "tags": [
+     "workspaces"
+    ],
+    "summary": "GET /workspaces/{workspaceId}",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "x-required-permission": "content.read",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Validation error"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   },
+   "patch": {
+    "tags": [
+     "workspaces"
+    ],
+    "summary": "PATCH /workspaces/{workspaceId}",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "x-required-permission": "workspace.manage",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Validation error"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/workspaces/{workspaceId}/activity": {
+   "get": {
+    "tags": [
+     "workspaces"
+    ],
+    "summary": "GET /workspaces/{workspaceId}/activity",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "x-required-permission": "content.read",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Validation error"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/workspaces/{workspaceId}/audit": {
+   "get": {
+    "tags": [
+     "workspaces"
+    ],
+    "summary": "GET /workspaces/{workspaceId}/audit",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "x-required-permission": "workspace.manage",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Validation error"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/workspaces/{workspaceId}/comments": {
+   "get": {
+    "tags": [
+     "comments"
+    ],
+    "summary": "GET /workspaces/{workspaceId}/comments",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "x-required-permission": "content.read",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Validation error"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "comments"
+    ],
+    "summary": "POST /workspaces/{workspaceId}/comments",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "x-required-permission": "comment.write",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Validation error"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/workspaces/{workspaceId}/comments/{commentId}": {
+   "delete": {
+    "tags": [
+     "comments"
+    ],
+    "summary": "DELETE /workspaces/{workspaceId}/comments/{commentId}",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "x-required-permission": "content.read",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Validation error"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   },
+   "patch": {
+    "tags": [
+     "comments"
+    ],
+    "summary": "PATCH /workspaces/{workspaceId}/comments/{commentId}",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "x-required-permission": "content.read",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Validation error"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/workspaces/{workspaceId}/dashboard": {
+   "get": {
+    "tags": [
+     "dashboard"
+    ],
+    "summary": "GET /workspaces/{workspaceId}/dashboard",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "x-required-permission": "content.read",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Validation error"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/workspaces/{workspaceId}/documents": {
+   "get": {
+    "tags": [
+     "documents"
+    ],
+    "summary": "GET /workspaces/{workspaceId}/documents",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "x-required-permission": "content.read",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Validation error"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "documents"
+    ],
+    "summary": "POST /workspaces/{workspaceId}/documents",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "x-required-permission": "doc.create",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Validation error"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/workspaces/{workspaceId}/documents/{docId}": {
+   "delete": {
+    "tags": [
+     "documents"
+    ],
+    "summary": "DELETE /workspaces/{workspaceId}/documents/{docId}",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "x-required-permission": "content.read",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Validation error"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   },
+   "get": {
+    "tags": [
+     "documents"
+    ],
+    "summary": "GET /workspaces/{workspaceId}/documents/{docId}",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "x-required-permission": "content.read",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Validation error"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   },
+   "patch": {
+    "tags": [
+     "documents"
+    ],
+    "summary": "PATCH /workspaces/{workspaceId}/documents/{docId}",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "x-required-permission": "content.read",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Validation error"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/workspaces/{workspaceId}/documents/{docId}/share": {
+   "post": {
+    "tags": [
+     "documents"
+    ],
+    "summary": "POST /workspaces/{workspaceId}/documents/{docId}/share",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "x-required-permission": "content.read",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Validation error"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/workspaces/{workspaceId}/documents/{docId}/share/{userId}": {
+   "delete": {
+    "tags": [
+     "documents"
+    ],
+    "summary": "DELETE /workspaces/{workspaceId}/documents/{docId}/share/{userId}",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "x-required-permission": "content.read",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Validation error"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/workspaces/{workspaceId}/documents/{docId}/tasks": {
+   "get": {
+    "tags": [
+     "documents"
+    ],
+    "summary": "GET /workspaces/{workspaceId}/documents/{docId}/tasks",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "x-required-permission": "content.read",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Validation error"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/workspaces/{workspaceId}/documents/{docId}/versions": {
+   "get": {
+    "tags": [
+     "documents"
+    ],
+    "summary": "GET /workspaces/{workspaceId}/documents/{docId}/versions",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "x-required-permission": "content.read",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Validation error"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "documents"
+    ],
+    "summary": "POST /workspaces/{workspaceId}/documents/{docId}/versions",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "x-required-permission": "content.read",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Validation error"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/workspaces/{workspaceId}/documents/{docId}/versions/{versionId}": {
+   "get": {
+    "tags": [
+     "documents"
+    ],
+    "summary": "GET /workspaces/{workspaceId}/documents/{docId}/versions/{versionId}",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "x-required-permission": "content.read",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Validation error"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/workspaces/{workspaceId}/documents/{docId}/versions/{versionId}/restore": {
+   "post": {
+    "tags": [
+     "documents"
+    ],
+    "summary": "POST /workspaces/{workspaceId}/documents/{docId}/versions/{versionId}/restore",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "x-required-permission": "content.read",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Validation error"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/workspaces/{workspaceId}/files": {
+   "get": {
+    "tags": [
+     "files"
+    ],
+    "summary": "GET /workspaces/{workspaceId}/files",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "x-required-permission": "content.read",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Validation error"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "files"
+    ],
+    "summary": "POST /workspaces/{workspaceId}/files",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "x-required-permission": "file.upload",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Validation error"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/workspaces/{workspaceId}/files/{fileId}": {
+   "delete": {
+    "tags": [
+     "files"
+    ],
+    "summary": "DELETE /workspaces/{workspaceId}/files/{fileId}",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "x-required-permission": "content.read",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Validation error"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   },
+   "get": {
+    "tags": [
+     "files"
+    ],
+    "summary": "GET /workspaces/{workspaceId}/files/{fileId}",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "x-required-permission": "content.read",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Validation error"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/workspaces/{workspaceId}/invitations": {
+   "get": {
+    "tags": [
+     "workspaces"
+    ],
+    "summary": "GET /workspaces/{workspaceId}/invitations",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "x-required-permission": "members.manage",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Validation error"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "workspaces"
+    ],
+    "summary": "POST /workspaces/{workspaceId}/invitations",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "x-required-permission": "members.manage",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Validation error"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/workspaces/{workspaceId}/invitations/{id}": {
+   "delete": {
+    "tags": [
+     "workspaces"
+    ],
+    "summary": "DELETE /workspaces/{workspaceId}/invitations/{id}",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "x-required-permission": "members.manage",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Validation error"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/workspaces/{workspaceId}/members": {
+   "get": {
+    "tags": [
+     "workspaces"
+    ],
+    "summary": "GET /workspaces/{workspaceId}/members",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "x-required-permission": "content.read",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Validation error"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/workspaces/{workspaceId}/members/{userId}": {
+   "delete": {
+    "tags": [
+     "workspaces"
+    ],
+    "summary": "DELETE /workspaces/{workspaceId}/members/{userId}",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "x-required-permission": "content.read",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Validation error"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   },
+   "patch": {
+    "tags": [
+     "workspaces"
+    ],
+    "summary": "PATCH /workspaces/{workspaceId}/members/{userId}",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "x-required-permission": "members.manage",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Validation error"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/workspaces/{workspaceId}/my-tasks": {
+   "get": {
+    "tags": [
+     "tasks"
+    ],
+    "summary": "GET /workspaces/{workspaceId}/my-tasks",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "x-required-permission": "content.read",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Validation error"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/workspaces/{workspaceId}/projects": {
+   "get": {
+    "tags": [
+     "projects"
+    ],
+    "summary": "GET /workspaces/{workspaceId}/projects",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "x-required-permission": "content.read",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Validation error"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "projects"
+    ],
+    "summary": "POST /workspaces/{workspaceId}/projects",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "x-required-permission": "project.create",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Validation error"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/workspaces/{workspaceId}/projects/{projectId}": {
+   "get": {
+    "tags": [
+     "projects"
+    ],
+    "summary": "GET /workspaces/{workspaceId}/projects/{projectId}",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "x-required-permission": "content.read",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Validation error"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   },
+   "patch": {
+    "tags": [
+     "projects"
+    ],
+    "summary": "PATCH /workspaces/{workspaceId}/projects/{projectId}",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "x-required-permission": "project.manage",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Validation error"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/workspaces/{workspaceId}/projects/{projectId}/archive": {
+   "post": {
+    "tags": [
+     "projects"
+    ],
+    "summary": "POST /workspaces/{workspaceId}/projects/{projectId}/archive",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "x-required-permission": "project.manage",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Validation error"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/workspaces/{workspaceId}/projects/{projectId}/members": {
+   "get": {
+    "tags": [
+     "projects"
+    ],
+    "summary": "GET /workspaces/{workspaceId}/projects/{projectId}/members",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "x-required-permission": "content.read",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Validation error"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   },
+   "put": {
+    "tags": [
+     "projects"
+    ],
+    "summary": "PUT /workspaces/{workspaceId}/projects/{projectId}/members",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "x-required-permission": "project.manage",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Validation error"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/workspaces/{workspaceId}/projects/{projectId}/members/{userId}": {
+   "delete": {
+    "tags": [
+     "projects"
+    ],
+    "summary": "DELETE /workspaces/{workspaceId}/projects/{projectId}/members/{userId}",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "x-required-permission": "project.manage",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Validation error"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/workspaces/{workspaceId}/projects/{projectId}/milestones": {
+   "get": {
+    "tags": [
+     "projects"
+    ],
+    "summary": "GET /workspaces/{workspaceId}/projects/{projectId}/milestones",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "x-required-permission": "content.read",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Validation error"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "projects"
+    ],
+    "summary": "POST /workspaces/{workspaceId}/projects/{projectId}/milestones",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "x-required-permission": "task.write",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Validation error"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/workspaces/{workspaceId}/projects/{projectId}/milestones/{milestoneId}": {
+   "delete": {
+    "tags": [
+     "projects"
+    ],
+    "summary": "DELETE /workspaces/{workspaceId}/projects/{projectId}/milestones/{milestoneId}",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "x-required-permission": "task.write",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Validation error"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   },
+   "patch": {
+    "tags": [
+     "projects"
+    ],
+    "summary": "PATCH /workspaces/{workspaceId}/projects/{projectId}/milestones/{milestoneId}",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "x-required-permission": "task.write",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Validation error"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/workspaces/{workspaceId}/projects/{projectId}/tasks": {
+   "get": {
+    "tags": [
+     "tasks"
+    ],
+    "summary": "GET /workspaces/{workspaceId}/projects/{projectId}/tasks",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "x-required-permission": "content.read",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Validation error"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   },
+   "post": {
+    "tags": [
+     "tasks"
+    ],
+    "summary": "POST /workspaces/{workspaceId}/projects/{projectId}/tasks",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "x-required-permission": "task.write",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Validation error"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/workspaces/{workspaceId}/search": {
+   "get": {
+    "tags": [
+     "search"
+    ],
+    "summary": "GET /workspaces/{workspaceId}/search",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "x-required-permission": "content.read",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Validation error"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/workspaces/{workspaceId}/tasks/{taskId}": {
+   "delete": {
+    "tags": [
+     "tasks"
+    ],
+    "summary": "DELETE /workspaces/{workspaceId}/tasks/{taskId}",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "x-required-permission": "task.write",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Validation error"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   },
+   "get": {
+    "tags": [
+     "tasks"
+    ],
+    "summary": "GET /workspaces/{workspaceId}/tasks/{taskId}",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "x-required-permission": "content.read",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Validation error"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   },
+   "patch": {
+    "tags": [
+     "tasks"
+    ],
+    "summary": "PATCH /workspaces/{workspaceId}/tasks/{taskId}",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "x-required-permission": "task.write",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Validation error"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/workspaces/{workspaceId}/tasks/{taskId}/dependencies": {
+   "post": {
+    "tags": [
+     "tasks"
+    ],
+    "summary": "POST /workspaces/{workspaceId}/tasks/{taskId}/dependencies",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "x-required-permission": "task.write",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Validation error"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/workspaces/{workspaceId}/tasks/{taskId}/dependencies/{depId}": {
+   "delete": {
+    "tags": [
+     "tasks"
+    ],
+    "summary": "DELETE /workspaces/{workspaceId}/tasks/{taskId}/dependencies/{depId}",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "x-required-permission": "task.write",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Validation error"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/workspaces/{workspaceId}/tasks/{taskId}/links": {
+   "post": {
+    "tags": [
+     "tasks"
+    ],
+    "summary": "POST /workspaces/{workspaceId}/tasks/{taskId}/links",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "x-required-permission": "task.write",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Validation error"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/workspaces/{workspaceId}/tasks/{taskId}/links/{docId}": {
+   "delete": {
+    "tags": [
+     "tasks"
+    ],
+    "summary": "DELETE /workspaces/{workspaceId}/tasks/{taskId}/links/{docId}",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "x-required-permission": "task.write",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Validation error"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/workspaces/{workspaceId}/tasks/{taskId}/move": {
+   "post": {
+    "tags": [
+     "tasks"
+    ],
+    "summary": "POST /workspaces/{workspaceId}/tasks/{taskId}/move",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "x-required-permission": "task.write",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Validation error"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/workspaces/{workspaceId}/tasks/bulk": {
+   "post": {
+    "tags": [
+     "tasks"
+    ],
+    "summary": "POST /workspaces/{workspaceId}/tasks/bulk",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "x-required-permission": "task.write",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Validation error"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/workspaces/{workspaceId}/transfer-ownership": {
+   "post": {
+    "tags": [
+     "workspaces"
+    ],
+    "summary": "POST /workspaces/{workspaceId}/transfer-ownership",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "x-required-permission": "content.read",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Validation error"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/workspaces/{workspaceId}/trash": {
+   "get": {
+    "tags": [
+     "trash"
+    ],
+    "summary": "GET /workspaces/{workspaceId}/trash",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "x-required-permission": "content.read",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Validation error"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/workspaces/{workspaceId}/trash/{itemId}": {
+   "delete": {
+    "tags": [
+     "trash"
+    ],
+    "summary": "DELETE /workspaces/{workspaceId}/trash/{itemId}",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "x-required-permission": "task.write",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Validation error"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/workspaces/{workspaceId}/trash/{itemId}/restore": {
+   "post": {
+    "tags": [
+     "trash"
+    ],
+    "summary": "POST /workspaces/{workspaceId}/trash/{itemId}/restore",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "x-required-permission": "task.write",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Validation error"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  },
+  "/workspaces/sample": {
+   "post": {
+    "tags": [
+     "workspaces"
+    ],
+    "summary": "POST /workspaces/sample",
+    "security": [
+     {
+      "bearerAuth": []
+     }
+    ],
+    "x-required-permission": "authenticated user",
+    "responses": {
+     "200": {
+      "description": "OK"
+     },
+     "400": {
+      "description": "Validation error"
+     },
+     "401": {
+      "description": "Unauthenticated"
+     },
+     "403": {
+      "description": "Forbidden"
+     },
+     "404": {
+      "description": "Not found"
+     }
+    }
+   }
+  }
+ }
+}

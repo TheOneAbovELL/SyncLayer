@@ -1,0 +1,58 @@
+
+Running 17 tests using 1 worker
+
+[1/17] [chromium] › e2e\app.spec.ts:4:1 › registration → onboarding → first document, synced to the server
+[2/17] [chromium] › e2e\app.spec.ts:18:1 › project board: create task, change status with the keyboard, shows in list and overview
+[3/17] [chromium] › e2e\app.spec.ts:29:1 › drag and drop moves a card between columns
+[4/17] [chromium] › e2e\app.spec.ts:38:1 › permissions: outsider cannot open a private workspace document; viewer sees read-only
+[5/17] [chromium] › e2e\app.spec.ts:45:1 › two users edit the same document concurrently; both edits survive and converge
+[6/17] [chromium] › e2e\app.spec.ts:60:1 › restoring a version while another user is editing propagates live
+[7/17] [chromium] › e2e\features.spec.ts:9:1 › milestones: create, assign a task, see progress update when it is done
+[8/17] [chromium] › e2e\features.spec.ts:23:1 › attachments: upload, download-able list, hostile file rejected, delete
+[9/17] [chromium] › e2e\features.spec.ts:35:1 › comments on tasks and documents: post, reply, resolve, edit, delete; other user is notified of a mention
+[10/17] [chromium] › e2e\features.spec.ts:52:1 › profile picture: upload shows an image, rejects a spoofed file, can be removed
+[11/17] [chromium] › e2e\features.spec.ts:61:1 › private project: hidden from a member, then shared as read-only viewer from the Access tab
+[12/17] [chromium] › e2e\features.spec.ts:73:1 › document images: insert through the toolbar and a collaborator sees it; dark mode persists
+[13/17] [chromium] › e2e\features.spec.ts:83:1 › due-date reminders: assignee gets an in-app notification from the background worker
+[14/17] [chromium] › e2e\keyboard.spec.ts:5:1 › core workflows are usable with the keyboard alone
+[15/17] [chromium] › e2e\offline.spec.ts:9:1 › offline edit survives a browser refresh, then syncs on reconnect and merges with a concurrent edit
+[chromium] › e2e\offline.spec.ts:9:1 › offline edit survives a browser refresh, then syncs on reconnect and merges with a concurrent edit
+synclayer-api-1
+
+synclayer-worker-1
+
+[16/17] [chromium] › e2e\revocation.spec.ts:9:1 › offline sign-out is revoked on reconnect and the next user is isolated
+  1) [chromium] › e2e\revocation.spec.ts:9:1 › offline sign-out is revoked on reconnect and the next user is isolated 
+
+    Test timeout of 90000ms exceeded.
+
+    Error: page.waitForResponse: Test ended.
+
+      26 |   await a.page.waitForURL(/\/login/);
+      27 |
+    > 28 |   const revoked = a.page.waitForResponse((r) => r.url().endsWith('/auth/logout') && r.status() === 204);
+         |                          ^
+      29 |   await a.ctx.setOffline(false);
+      30 |   await revoked;
+      31 |   // Replay the old refresh cookie from outside the browser: the server must reject it
+        at C:\Users\omjee\OneDrive\Desktop\SyncLayer\apps\web\e2e\revocation.spec.ts:28:26
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    ..\..\..\..\..\AppData\Local\Temp\pw1\revocation-offline-sign-ou-0a1fa-d-the-next-user-is-isolated-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: ..\..\..\..\..\AppData\Local\Temp\pw1\revocation-offline-sign-ou-0a1fa-d-the-next-user-is-isolated-chromium\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    ..\..\..\..\..\AppData\Local\Temp\pw1\revocation-offline-sign-ou-0a1fa-d-the-next-user-is-isolated-chromium\trace.zip
+    Usage:
+
+        npx playwright show-trace ..\..\..\..\..\AppData\Local\Temp\pw1\revocation-offline-sign-ou-0a1fa-d-the-next-user-is-isolated-chromium\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+[17/17] [chromium] › e2e\signout.spec.ts:9:1 › sign-out warns about unsynced offline edits and then wipes local document copies
+  1 failed
+    [chromium] › e2e\revocation.spec.ts:9:1 › offline sign-out is revoked on reconnect and the next user is isolated 
+  16 passed (3.6m)

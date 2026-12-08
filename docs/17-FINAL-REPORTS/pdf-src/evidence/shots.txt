@@ -1,0 +1,17 @@
+shot landing
+shot dashboard
+shot board
+shot list
+shot milestones
+shot access
+shot members
+shot activity
+shot search
+shot task
+shot editor-two-users
+shot editor-offline
+shot signout-warning
+shot history
+shot notifications
+shot board-dark
+shot mobile-dashboard

@@ -1,0 +1,25 @@
+PASS  service mongo healthy
+PASS  service redis healthy
+PASS  service mailpit healthy
+PASS  service api healthy
+PASS  service worker healthy
+PASS  service web healthy
+PASS  web /healthz
+PASS  security headers (CSP, XFO, nosniff) on /login
+PASS  security headers (CSP, XFO, nosniff) on /assets/index-B6Tdd3_7.js
+PASS  api /readyz reports ready (db connected)
+PASS  mongo is writable primary of a replica set
+PASS  register via nginx -> api
+PASS  verification email delivered over SMTP (api -> outbox -> worker -> mailpit)
+PASS  /events reaches the api through nginx (HTTP 401 for a bad token)
+PASS  redis reachable (0)
+ Network synclayer_default  Removed
+ Container synclayer-web-1  Healthy
+PASS  user survived down/up (mongo volume persisted)
+stop took 3s
+PASS  api+worker stopped gracefully in 3s (no SIGKILL timeout)
+      api-1     | {"level":30,"time":1796719450606,"pid":1,"hostname":"993ae9d8b17d","sig":"SIGTERM","msg":"graceful shutdown"}
+      worker-1  | {"level":30,"time":1796719450145,"pid":1,"hostname":"737e3e7e3cbb","sig":"SIGTERM","msg":"worker shutting down"}
+api exit=0
+worker exit=0
+== 17 passed, 0 failed ==

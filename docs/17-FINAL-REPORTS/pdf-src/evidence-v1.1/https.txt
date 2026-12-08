@@ -1,0 +1,11 @@
+PASS  app served over HTTPS
+PASS  HSTS header
+PASS  content security policy
+PASS  refresh cookie is Secure, HttpOnly, SameSite=Strict
+      session address recorded by the server: 172.18.0.1
+PASS  chromium: session survives a reload
+PASS  chromium: document syncs over a secure WebSocket
+PASS  webkit: session survives a reload
+PASS  webkit: document syncs over a secure WebSocket
+== 8 passed, 0 failed ==
+      client address recorded 172.18.0.1 (proxy container 172.18.0.8): proxy trust correct

@@ -1,0 +1,15 @@
+
+Running 16 tests using 1 worker
+
+[1/16] [firefox] › e2e/app.spec.ts:4:1 › registration → onboarding → first document, synced to the server
+[2/16] [firefox] › e2e/app.spec.ts:18:1 › project board: create task, change status with the keyboard, shows in list and overview
+[3/16] [firefox] › e2e/app.spec.ts:29:1 › drag and drop moves a card between columns
+[4/16] [firefox] › e2e/app.spec.ts:38:1 › permissions: outsider cannot open a private workspace document; viewer sees read-only
+[5/16] [firefox] › e2e/app.spec.ts:45:1 › two users edit the same document concurrently; both edits survive and converge
+[6/16] [firefox] › e2e/app.spec.ts:60:1 › restoring a version while another user is editing propagates live
+[7/16] [firefox] › e2e/features.spec.ts:9:1 › milestones: create, assign a task, see progress update when it is done
+[8/16] [firefox] › e2e/features.spec.ts:23:1 › attachments: upload, download-able list, hostile file rejected, delete
+[9/16] [firefox] › e2e/features.spec.ts:35:1 › comments on tasks and documents: post, reply, resolve, edit, delete; other user is notified of a mention
+[10/16] [firefox] › e2e/features.spec.ts:52:1 › profile picture: upload shows an image, rejects a spoofed file, can be removed
+[11/16] [firefox] › e2e/features.spec.ts:61:1 › private project: hidden from a member, then shared as read-only viewer from the Access tab
+[12/16] [firefox] › e2e/features.spec.ts:73:1 › document images: insert through the toolbar and a collaborator sees it; dark mode persists

@@ -1,0 +1,19 @@
+
+Running 13 tests using 1 worker
+
+[1/13] [chromium] › e2e\visual.spec.ts:31:3 › visual + a11y sweep: light wide
+[2/13] [chromium] › e2e\visual.spec.ts:31:3 › visual + a11y sweep: light desktop
+[3/13] [chromium] › e2e\visual.spec.ts:31:3 › visual + a11y sweep: light tablet-l
+[4/13] [chromium] › e2e\visual.spec.ts:31:3 › visual + a11y sweep: light tablet
+[5/13] [chromium] › e2e\visual.spec.ts:31:3 › visual + a11y sweep: light mobile
+[6/13] [chromium] › e2e\visual.spec.ts:31:3 › visual + a11y sweep: light narrow
+[7/13] [chromium] › e2e\visual.spec.ts:31:3 › visual + a11y sweep: dark wide
+[8/13] [chromium] › e2e\visual.spec.ts:31:3 › visual + a11y sweep: dark desktop
+[9/13] [chromium] › e2e\visual.spec.ts:31:3 › visual + a11y sweep: dark tablet-l
+[10/13] [chromium] › e2e\visual.spec.ts:31:3 › visual + a11y sweep: dark tablet
+[11/13] [chromium] › e2e\visual.spec.ts:31:3 › visual + a11y sweep: dark mobile
+[12/13] [chromium] › e2e\visual.spec.ts:31:3 › visual + a11y sweep: dark narrow
+[13/13] [chromium] › e2e\visual.spec.ts:57:1 › public pages (landing, sign-in, register) pass axe and do not overflow at every width
+  Slow test file: [chromium] › e2e\visual.spec.ts (15.5m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  13 passed (15.7m)

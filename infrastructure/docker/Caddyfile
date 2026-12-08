@@ -1,0 +1,20 @@
+# HTTPS front door for production (docker-compose.prod.yml). Caddy obtains and renews certificates automatically.
+#   SITE_ADDRESS=app.example.com            -> public certificate from Let's Encrypt
+#   SITE_ADDRESS=localhost (default)        -> certificate from Caddy's local CA, for rehearsing HTTPS on one machine
+{$SITE_ADDRESS:localhost} {
+	encode gzip
+	header Strict-Transport-Security "max-age=31536000; includeSubDomains"
+	reverse_proxy web:80
+	log {
+		output stdout
+		format filter {
+			wrap json
+			# the WebSocket access token travels in the query string: keep it out of logs
+			fields {
+				request>uri query {
+					replace token REDACTED
+				}
+			}
+		}
+	}
+}

@@ -1,0 +1,15 @@
+1.0 server vs 1.1 server, same machine and day, separate fresh databases, 7 alternating rounds of 5 s, 10 users, 200 tasks.
+Before the search fix:
+list 1.0: median 63.8 req/s, p50 157 ms, 84416 bytes, rounds 58,60,64,68,72,62,68
+list 1.1: median 66.4 req/s, p50 149 ms, 86416 bytes, rounds 55,66,61,69,70,71,64
+list: 1.1 was at least as fast in 3 of 7 paired rounds
+search 1.0: median 109.2 req/s, p50 88 ms, 1019 bytes, rounds 109,109,112,115,105,112,84
+search 1.1: median 91.4 req/s, p50 106 ms, 1019 bytes, rounds 91,94,93,91,88,94,82
+search: 1.1 was at least as fast in 0 of 7 paired rounds
+After the search fix:
+list 1.0: median 47.0 req/s, p50 212 ms, 84416 bytes, rounds 35,36,42,47,47,61,64
+list 1.1: median 49.8 req/s, p50 200 ms, 86416 bytes, rounds 32,48,43,50,61,59,62
+list: 1.1 was at least as fast in 4 of 7 paired rounds
+search 1.0: median 86.0 req/s, p50 112 ms, 1019 bytes, rounds 82,87,86,83,79,101,89
+search 1.1: median 89.0 req/s, p50 106 ms, 1019 bytes, rounds 76,82,89,96,84,92,104
+search: 1.1 was at least as fast in 4 of 7 paired rounds

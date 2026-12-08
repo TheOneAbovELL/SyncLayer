@@ -1,0 +1,13 @@
+
+> @synclayer/api@0.1.0 test
+> vitest run
+
+
+ RUN  v4.1.12 C:/Users/omjee/OneDrive/Desktop/SyncLayer/apps/api
+
+
+ Test Files  8 passed (8)
+      Tests  77 passed | 2 skipped (79)
+   Start at  16:05:53
+   Duration  55.59s (transform 1.19s, setup 0ms, import 23.30s, tests 27.80s, environment 2ms)
+

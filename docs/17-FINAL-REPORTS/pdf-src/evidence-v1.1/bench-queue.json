@@ -1,0 +1,10 @@
+{
+ "jobs": 100,
+ "enqueue_failures": 0,
+ "delivered": 100,
+ "enqueue_ms": 2717,
+ "enqueue_to_last_delivery_ms": 3450,
+ "total_ms": 6166,
+ "delivered_per_s": 16.2,
+ "note": "delivery visibility measured by polling Mailpit every 250 ms; worker polls the outbox every 2 s, so latency includes up to one poll interval"
+}

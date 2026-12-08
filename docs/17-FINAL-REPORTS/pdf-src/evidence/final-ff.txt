@@ -1,0 +1,7 @@
+
+Running 3 tests using 1 worker
+
+[1/3] [firefox] › e2e/offline.spec.ts:9:1 › offline edit survives a browser refresh, then syncs on reconnect and merges with a concurrent edit
+[2/3] [firefox] › e2e/revocation.spec.ts:9:1 › offline sign-out is revoked on reconnect and the next user is isolated
+[3/3] [firefox] › e2e/signout.spec.ts:9:1 › sign-out warns about unsynced offline edits and then wipes local document copies
+  3 passed (1.1m)

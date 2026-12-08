@@ -1,0 +1,36 @@
+# Production overlay: adds HTTPS and stops exposing anything but ports 80/443.
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build --wait
+# Required in .env (see docs/15-OPERATIONS/DEPLOYMENT-GUIDE.md):
+#   SITE_ADDRESS=app.example.com   PUBLIC_URL=https://app.example.com
+#   SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS, SMTP_SECURE, MAIL_FROM   (real mail provider)
+# Without those, it rehearses HTTPS on https://localhost with Mailpit still receiving the mail.
+services:
+  proxy:
+    image: caddy:2-alpine
+    environment:
+      SITE_ADDRESS: ${SITE_ADDRESS:-localhost}
+    ports: ["${HTTP_PORT:-80}:80", "${HTTPS_PORT:-443}:443"]
+    volumes:
+      - ./infrastructure/docker/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on: { web: { condition: service_healthy } }
+    restart: unless-stopped
+  web:
+    ports: !reset []
+  mailpit:
+    ports: !override ["127.0.0.1:8025:8025"]
+  api:
+    environment: &public
+      TRUST_PROXY: "2" # Caddy -> nginx -> api
+      CORS_ORIGIN: ${PUBLIC_URL:-https://localhost}
+      APP_URL: ${PUBLIC_URL:-https://localhost}
+      SMTP_HOST: ${SMTP_HOST:-mailpit}
+      SMTP_PORT: ${SMTP_PORT:-1025}
+      SMTP_USER: ${SMTP_USER:-}
+      SMTP_PASS: ${SMTP_PASS:-}
+      SMTP_SECURE: ${SMTP_SECURE:-false}
+      MAIL_FROM: ${MAIL_FROM:-SyncLayer <no-reply@synclayer.local>}
+  worker:
+    environment: *public
+volumes: { caddy-data: {}, caddy-config: {} }

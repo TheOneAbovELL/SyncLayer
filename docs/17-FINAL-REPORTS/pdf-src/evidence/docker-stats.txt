@@ -1,0 +1,6 @@
+synclayer-worker-1 cpu=53.68% mem=78.64MiB / 7.415GiB
+synclayer-web-1 cpu=7.28% mem=11.64MiB / 7.415GiB
+synclayer-api-1 cpu=134.58% mem=209.3MiB / 7.415GiB
+synclayer-redis-1 cpu=0.89% mem=4.328MiB / 7.415GiB
+synclayer-mongo-1 cpu=62.07% mem=283.2MiB / 7.415GiB
+synclayer-mailpit-1 cpu=10.86% mem=24.96MiB / 7.415GiB

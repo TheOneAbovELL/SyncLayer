@@ -1,0 +1,34 @@
+{
+  "name": "synclayer",
+  "private": true,
+  "version": "1.1.0",
+  "description": "Offline-first real-time collaborative workspace",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "dev:api": "npm run dev -w @synclayer/api",
+    "dev:web": "npm run dev -w @synclayer/web",
+    "build": "npm run build -w @synclayer/shared && npm run build -w @synclayer/api && npm run build -w @synclayer/web",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "seed": "npm run seed -w @synclayer/api",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "format": "prettier --check \"apps/*/src/**/*.{ts,tsx}\" \"packages/*/src/**/*.ts\"",
+    "format:write": "prettier --write \"apps/*/src/**/*.{ts,tsx}\" \"packages/*/src/**/*.ts\"",
+    "e2e": "npm run e2e -w @synclayer/web"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.16.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^17.15.0",
+    "prettier": "^3.10.2",
+    "typescript-eslint": "^8.74.0"
+  }
+}

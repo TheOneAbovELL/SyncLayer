@@ -1,0 +1,8 @@
+mongo.archive.gz: OK
+uploads.tar.gz: OK
+PASS  users: 513 restored (manifest 513)
+PASS  documents: 182 restored (manifest 182)
+PASS  tasks: 408 restored (manifest 408)
+PASS  files: 8 restored (manifest 8)
+PASS  uploads archive readable (6 entries)
+scratch database synclayer_restorecheck dropped; live data untouched

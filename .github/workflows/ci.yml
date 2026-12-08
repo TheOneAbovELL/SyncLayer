@@ -1,0 +1,38 @@
+# CI only: installs, lints/typechecks, tests, builds, audits, and smoke-tests the Docker stack. It does NOT deploy or publish anything.
+# NOTE: this workflow has never run on GitHub (no remote exists yet). The same commands were run locally; see docs/10-TESTING.
+name: ci
+on: [push, pull_request]
+permissions: { contents: read }
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    services:
+      redis: { image: "redis:7-alpine", ports: ["6379:6379"] }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run format
+      - run: npm run typecheck
+      - run: npm test            # API (vitest + mongodb-memory-server) and web unit tests
+        env: { REDIS_URL: "redis://127.0.0.1:6379" }
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e
+      - run: npm audit --omit=dev --audit-level=critical   # the accepted zod 'high' advisory is documented in docs/09-SECURITY
+  docker:
+    runs-on: ubuntu-latest
+    needs: verify
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: node scripts/make-env.mjs
+      - run: docker compose up -d --build --wait
+      - run: bash scripts/docker-smoke.sh
+      - if: failure()
+        run: docker compose logs --no-color --tail=200
+      - if: always()
+        run: docker compose down

@@ -1,0 +1,20 @@
+
+Running 15 tests using 1 worker
+
+[1/15] [firefox] › e2e/app.spec.ts:4:1 › registration → onboarding → first document, synced to the server
+[2/15] [firefox] › e2e/app.spec.ts:18:1 › project board: create task, change status with the keyboard, shows in list and overview
+[3/15] [firefox] › e2e/app.spec.ts:29:1 › drag and drop moves a card between columns
+[4/15] [firefox] › e2e/app.spec.ts:38:1 › permissions: outsider cannot open a private workspace document; viewer sees read-only
+[5/15] [firefox] › e2e/app.spec.ts:45:1 › two users edit the same document concurrently; both edits survive and converge
+[6/15] [firefox] › e2e/app.spec.ts:60:1 › restoring a version while another user is editing propagates live
+[7/15] [firefox] › e2e/keyboard.spec.ts:5:1 › core workflows are usable with the keyboard alone
+[8/15] [firefox] › e2e/offline.spec.ts:9:1 › offline edit survives a browser refresh, then syncs on reconnect and merges with a concurrent edit
+[9/15] [firefox] › e2e/revocation.spec.ts:9:1 › offline sign-out is revoked on reconnect and the next user is isolated
+[10/15] [firefox] › e2e/signout.spec.ts:9:1 › sign-out warns about unsynced offline edits and then wipes local document copies
+[11/15] [firefox] › e2e/v11.spec.ts:12:1 › tasks work offline: create and edit survive a reload, then sync once, with a real conflict reported
+[12/15] [firefox] › e2e/v11.spec.ts:60:1 › sample workspace, timeline, trash with undo and restore, command palette
+[13/15] [firefox] › e2e/v11.spec.ts:100:1 › a document sentence becomes a linked task, and the document exports to Markdown
+[14/15] [firefox] › e2e/v11.spec.ts:132:1 › two-factor sign-in: enrol with the QR code, then the code is required to sign in
+[15/15] [firefox] › e2e/v11.spec.ts:155:1 › an invitation link takes a new person through sign-up to joining
+  1 skipped
+  14 passed (2.9m)

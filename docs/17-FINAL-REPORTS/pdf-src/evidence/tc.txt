@@ -1,0 +1,16 @@
+
+> synclayer@0.1.0 typecheck
+> npm run typecheck --workspaces --if-present
+
+
+> @synclayer/api@0.1.0 typecheck
+> tsc -p . --noEmit
+
+
+> @synclayer/web@0.1.0 typecheck
+> tsc -p . --noEmit
+
+
+> @synclayer/shared@0.1.0 typecheck
+> tsc -p . --noEmit
+

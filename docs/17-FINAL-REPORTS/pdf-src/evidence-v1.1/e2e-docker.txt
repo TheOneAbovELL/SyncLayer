@@ -1,0 +1,32 @@
+
+Running 22 tests using 1 worker
+
+[1/22] [chromium] › e2e\app.spec.ts:4:1 › registration → onboarding → first document, synced to the server
+[2/22] [chromium] › e2e\app.spec.ts:18:1 › project board: create task, change status with the keyboard, shows in list and overview
+[3/22] [chromium] › e2e\app.spec.ts:29:1 › drag and drop moves a card between columns
+[4/22] [chromium] › e2e\app.spec.ts:38:1 › permissions: outsider cannot open a private workspace document; viewer sees read-only
+[5/22] [chromium] › e2e\app.spec.ts:45:1 › two users edit the same document concurrently; both edits survive and converge
+[6/22] [chromium] › e2e\app.spec.ts:60:1 › restoring a version while another user is editing propagates live
+[7/22] [chromium] › e2e\features.spec.ts:9:1 › milestones: create, assign a task, see progress update when it is done
+[8/22] [chromium] › e2e\features.spec.ts:23:1 › attachments: upload, download-able list, hostile file rejected, delete
+[9/22] [chromium] › e2e\features.spec.ts:35:1 › comments on tasks and documents: post, reply, resolve, edit, delete; other user is notified of a mention
+[10/22] [chromium] › e2e\features.spec.ts:52:1 › profile picture: upload shows an image, rejects a spoofed file, can be removed
+[11/22] [chromium] › e2e\features.spec.ts:61:1 › private project: hidden from a member, then shared as read-only viewer from the Access tab
+[12/22] [chromium] › e2e\features.spec.ts:73:1 › document images: insert through the toolbar and a collaborator sees it; dark mode persists
+[13/22] [chromium] › e2e\features.spec.ts:83:1 › due-date reminders: assignee gets an in-app notification from the background worker
+[14/22] [chromium] › e2e\keyboard.spec.ts:5:1 › core workflows are usable with the keyboard alone
+[15/22] [chromium] › e2e\offline.spec.ts:9:1 › offline edit survives a browser refresh, then syncs on reconnect and merges with a concurrent edit
+[chromium] › e2e\offline.spec.ts:9:1 › offline edit survives a browser refresh, then syncs on reconnect and merges with a concurrent edit
+synclayer-api-1
+
+synclayer-worker-1
+
+[16/22] [chromium] › e2e\revocation.spec.ts:9:1 › offline sign-out is revoked on reconnect and the next user is isolated
+[17/22] [chromium] › e2e\signout.spec.ts:9:1 › sign-out warns about unsynced offline edits and then wipes local document copies
+[18/22] [chromium] › e2e\v11.spec.ts:12:1 › tasks work offline: create and edit survive a reload, then sync once, with a real conflict reported
+[19/22] [chromium] › e2e\v11.spec.ts:60:1 › sample workspace, timeline, trash with undo and restore, command palette
+[20/22] [chromium] › e2e\v11.spec.ts:100:1 › a document sentence becomes a linked task, and the document exports to Markdown
+[21/22] [chromium] › e2e\v11.spec.ts:132:1 › two-factor sign-in: enrol with the QR code, then the code is required to sign in
+[22/22] [chromium] › e2e\v11.spec.ts:155:1 › an invitation link takes a new person through sign-up to joining
+  1 skipped
+  21 passed (3.0m)

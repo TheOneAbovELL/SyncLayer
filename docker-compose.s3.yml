@@ -1,0 +1,50 @@
+# S3 overlay: adds a local S3-compatible object store and switches the api + worker to the S3 storage driver.
+#   node scripts/make-env.mjs        # generates MINIO_ROOT_PASSWORD (used as the S3 secret key) into the untracked .env if missing
+#   docker compose -f docker-compose.yml -f docker-compose.s3.yml up -d --wait
+# The object store is RustFS (Apache-2.0, S3 API compatible). MinIO was the first choice, but on 2026-12-07 its public images
+# (docker.io/minio/minio, quay.io/minio/minio) were no longer pullable without an account. Any S3-compatible endpoint works the same way.
+# The S3 API is published on loopback only (127.0.0.1:9000) so the integration test can inspect the bucket directly.
+# Files already uploaded to the local volume are NOT migrated by switching drivers (see docs/15-OPERATIONS/DOCKER-GUIDE.md).
+services:
+  s3:
+    image: rustfs/rustfs:latest
+    environment:
+      RUSTFS_ACCESS_KEY: ${MINIO_ROOT_USER:-synclayer}
+      RUSTFS_SECRET_KEY: ${MINIO_ROOT_PASSWORD:?run node scripts/make-env.mjs to generate MINIO_ROOT_PASSWORD}
+      RUSTFS_VOLUMES: /data
+      RUSTFS_ADDRESS: ":9000"
+    ports: ["127.0.0.1:9000:9000"]
+    volumes: [s3-data:/data]
+    healthcheck: { test: ["CMD-SHELL", "curl -s -o /dev/null http://127.0.0.1:9000/ || exit 1"], interval: 5s, timeout: 5s, retries: 30, start_period: 5s }
+    restart: unless-stopped
+  s3-init:
+    # One-shot: creates the private bucket (idempotent) with the AWS SDK already inside the api image, then exits.
+    image: synclayer-api:local
+    depends_on: { s3: { condition: service_healthy } }
+    environment:
+      AWS_ACCESS_KEY_ID: ${MINIO_ROOT_USER:-synclayer}
+      AWS_SECRET_ACCESS_KEY: ${MINIO_ROOT_PASSWORD}
+    working_dir: /repo/apps/api
+    command:
+      - node
+      - -e
+      - >-
+        const {S3Client,CreateBucketCommand,HeadBucketCommand}=require('@aws-sdk/client-s3');
+        const c=new S3Client({region:'us-east-1',endpoint:'http://s3:9000',forcePathStyle:true});
+        c.send(new HeadBucketCommand({Bucket:'synclayer'})).then(()=>console.log('bucket exists'))
+        .catch(()=>c.send(new CreateBucketCommand({Bucket:'synclayer'})).then(()=>console.log('bucket created')))
+        .catch(e=>{console.error(e);process.exit(1)})
+    restart: "no"
+  api:
+    environment: &s3env
+      STORAGE_DRIVER: s3
+      S3_BUCKET: synclayer
+      S3_REGION: us-east-1
+      S3_ENDPOINT: http://s3:9000
+      S3_FORCE_PATH_STYLE: "true"
+      AWS_ACCESS_KEY_ID: ${MINIO_ROOT_USER:-synclayer}
+      AWS_SECRET_ACCESS_KEY: ${MINIO_ROOT_PASSWORD}
+    depends_on: { s3-init: { condition: service_completed_successfully } }
+  worker:
+    environment: *s3env
+volumes: { s3-data: {} }

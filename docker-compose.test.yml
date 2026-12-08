@@ -1,0 +1,8 @@
+# Test overlay: publishes MongoDB and Redis on loopback ONLY so the API integration tests can run against the real containers.
+#   docker compose -f docker-compose.yml -f docker-compose.test.yml up -d
+# Never use this overlay on a shared or public host.
+services:
+  mongo:
+    ports: ["127.0.0.1:27018:27017"]
+  redis:
+    ports: ["127.0.0.1:6380:6379"]

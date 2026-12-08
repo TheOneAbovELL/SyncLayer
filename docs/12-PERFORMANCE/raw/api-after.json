@@ -1,0 +1,51 @@
+dataset: 1 workspace, 1 project, 500 tasks; 20 connections, 10s each
+[
+ {
+  "name": "GET /healthz (framework baseline)",
+  "rps": 1725.37,
+  "p50": 8,
+  "p97_5": 50,
+  "p99": 62,
+  "max": 100,
+  "requests": 18979,
+  "non2xx": 0,
+  "errors": 0,
+  "timeouts": 0
+ },
+ {
+  "name": "GET tasks list (auth + tenant check + indexed query, 200 docs)",
+  "rps": 78.5,
+  "p50": 247,
+  "p97_5": 319,
+  "p99": 370,
+  "max": 530,
+  "requests": 785,
+  "non2xx": 0,
+  "errors": 0,
+  "timeouts": 0
+ },
+ {
+  "name": "GET dashboard (8 parallel queries)",
+  "rps": 105.8,
+  "p50": 178,
+  "p97_5": 272,
+  "p99": 415,
+  "max": 427,
+  "requests": 1058,
+  "non2xx": 0,
+  "errors": 0,
+  "timeouts": 0
+ },
+ {
+  "name": "POST task (write + activity record)",
+  "rps": 118.2,
+  "p50": 163,
+  "p97_5": 207,
+  "p99": 291,
+  "max": 366,
+  "requests": 1182,
+  "non2xx": 0,
+  "errors": 0,
+  "timeouts": 0
+ }
+]

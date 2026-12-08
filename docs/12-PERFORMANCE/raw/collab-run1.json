@@ -1,0 +1,10 @@
+{
+ "pairs": 10,
+ "editsPerPair": 50,
+ "samples": 500,
+ "lost": 0,
+ "p50_ms": 29.53,
+ "p95_ms": 48.07,
+ "p99_ms": 56.68,
+ "max_ms": 61.16
+}
