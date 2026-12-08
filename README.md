@@ -2,18 +2,19 @@
 
 # SyncLayer
 
-**An offline-first, real-time collaborative workspace.**  
-Documents, projects, and tasks in one place that keeps working when your connection does not, and never silently overwrites anyone.
+### An Offline-First, Real-Time Collaborative Workspace
 
-![License](https://img.shields.io/badge/license-MIT-blue.svg)
-![Node](https://img.shields.io/badge/node-22.x-339933?logo=node.js&logoColor=white)
+**Documents, projects, and tasks in one place — designed to keep working when your connection does not, and to never silently overwrite anyone's work.**
+
+[![License](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+![Node.js](https://img.shields.io/badge/Node.js-22.x-339933?logo=node.js&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.x-3178C6?logo=typescript&logoColor=white)
 ![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)
 ![MongoDB](https://img.shields.io/badge/MongoDB-Replica_Set-47A248?logo=mongodb&logoColor=white)
 ![Redis](https://img.shields.io/badge/Redis-Pub%2FSub-DC382D?logo=redis&logoColor=white)
 ![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
 
-[Overview](#overview) • [Core Capabilities](#core-capabilities) • [Architecture & Sync Engine](#architecture--sync-engine) • [Repository Structure](#repository-structure) • [Quick Start](#quick-start) • [Security](#security--multi-tenancy) • [Testing](#testing--verification) • [Documentation](#documentation)
+[Overview](#overview) · [Features](#core-capabilities) · [Architecture](#architecture) · [Synchronization](#how-synchronization-works) · [Security](#security--multi-tenancy) · [Quick Start](#quick-start) · [Testing](#testing--verification) · [Documentation](#documentation)
 
 </div>
 
@@ -21,186 +22,736 @@ Documents, projects, and tasks in one place that keeps working when your connect
 
 ![SyncLayer Project Board](docs/images/board.png)
 
+<div align="center">
+
+**One workspace. Multiple collaborators. Reliable state — online or offline.**
+
+</div>
+
 ## Overview
 
-Most web applications treat offline support as an afterthought—caching static assets while dropping mutations or overwriting concurrent edits via naive Last-Write-Wins (LWW) timestamps. **SyncLayer** is engineered from the ground up around deterministic conflict resolution, local-first durability, and explicit sync guarantees.
+Modern collaborative applications must do more than update a shared interface in real time. They must preserve work across network interruptions, reconcile concurrent changes, enforce access boundaries, and communicate clearly when data has—or has not—reached the server.
 
-Whether a user loses connectivity on a flight or two teammates edit the same specification and task board simultaneously, SyncLayer preserves local state in IndexedDB, synchronizes changes deterministically upon reconnection, and surfaces true field-level conflicts rather than discarding work.
+**SyncLayer** is an offline-first, real-time collaborative workspace for documents, projects, and tasks. It is engineered around local persistence, deterministic synchronization, explicit conflict handling, and server-enforced authorization.
 
-| Real-Time Co-Editing | Project Timeline | Dark Mode UI |
-| :---: | :---: | :---: |
-| ![Collaborative Editor](docs/images/editor.png) | ![Project Timeline](docs/images/timeline.png) | ![Dark Mode Interface](docs/images/dark.png) |
+Many applications treat offline support primarily as asset caching. SyncLayer takes a broader approach: user changes are preserved locally, queued structured mutations are reconciled after reconnection, and concurrent document edits are synchronized through a CRDT-based collaboration model.
 
----
+For structured records such as tasks, SyncLayer uses field-level three-way merging. Independent changes can be combined, while conflicting edits to the same field are surfaced rather than silently discarded.
+
+### The engineering problem
+
+A collaborative workspace has to answer some difficult questions:
+
+- What happens when a user edits a document while disconnected?
+- How should simultaneous edits from multiple collaborators be reconciled?
+- How can a retry avoid creating the same task twice?
+- What happens when two users change different fields of the same task?
+- How can the interface distinguish a locally saved change from one durably stored by the server?
+- How can workspace permissions be consistently enforced across HTTP, WebSocket, search, and file access?
+
+SyncLayer brings these concerns into one application architecture.
+
+## At a Glance
+
+| Area | Approach |
+|---|---|
+| Collaborative documents | TipTap with Yjs CRDT synchronization |
+| Local document persistence | IndexedDB through `y-indexeddb` |
+| Offline task operations | Persistent client-side mutation outbox |
+| Conflict handling | Field-level three-way merge |
+| Duplicate request protection | Client-generated idempotency keys |
+| Synchronization feedback | Server-confirmed persistence states |
+| Multi-tenancy | Workspace-scoped authorization and RBAC |
+| Real-time communication | Authenticated WebSocket gateway |
+| Presence and messaging | Redis Pub/Sub |
+| Persistent application data | MongoDB replica set |
+| Background operations | Durable worker queue |
+| Deployment | Docker Compose with an HTTPS/TLS production profile |
 
 ## Core Capabilities
 
-| Capability | Engineering Implementation |
-| :--- | :--- |
-| **Conflict-Free Document Co-Editing** | Powered by **Yjs CRDTs** and **TipTap**, supporting live multi-user cursors, local IndexedDB persistence (`y-indexeddb`), snapshot version history, and non-destructive version restore. |
-| **Offline-First Task & Board Sync** | Mutation outbox queue with idempotent creation keys, optimistic UI updates, and a **field-level three-way merge** engine that resolves non-overlapping edits and flags genuine collisions. |
-| **Honest Sync State Indicators** | UI sync badges transition to *"Synced"* **only after** the backend confirms durable persistence in the MongoDB replica set—never prematurely on optimistic local writes. |
-| **Strict Multi-Tenancy & RBAC** | Workspace-scoped data isolation with role-based and project-level access control enforced uniformly across REST endpoints, WebSocket channels, full-text search, and file attachments. |
-| **Hardened Account Security** | Short-lived JWT access tokens, rotating refresh tokens with automatic reuse detection and family revocation, TOTP two-factor authentication (2FA), and strict Content Security Policy (CSP) headers. |
-| **Production-Ready Operations** | Six-service Docker Compose topology with health checks, durable background worker queue, automated backup/restore scripts, and a TLS-enabled production proxy profile. |
+### 1. Real-Time Collaborative Documents
 
----
+SyncLayer provides a collaborative rich-text editing experience built with **TipTap** and **Yjs**.
 
-## Architecture & Sync Engine
+Multiple users can work on the same document while receiving updates and collaborator awareness in real time.
+
+**Capabilities include:**
+
+- Concurrent multi-user document editing.
+- Yjs CRDT-based update reconciliation.
+- Live collaborator cursors and presence.
+- Local document persistence through IndexedDB.
+- Synchronization over authenticated WebSocket connections.
+- Document version history.
+- Snapshot-based version restoration.
+- Non-destructive recovery of previous document versions.
+
+**How it works:** Editor changes are represented as Yjs updates and persisted locally. When a connection is available, updates are exchanged through the WebSocket gateway and persisted by the backend. Reconnecting clients exchange state information to reconcile divergent document states.
+
+![SyncLayer Collaborative Editor](docs/images/editor.png)
+
+### 2. Offline-First Projects and Tasks
+
+Project and task workflows are designed to remain usable when the network is unavailable.
+
+**Capabilities include:**
+
+- Task creation and editing.
+- Task status and priority changes.
+- Assignee and due-date updates.
+- Project-level organization.
+- Optimistic interface updates.
+- Offline mutation queuing.
+- Automatic synchronization when connectivity returns.
+
+**How it works:** Structured mutations are recorded in a client-side outbox with the information needed for safe retry and reconciliation. When connectivity returns, the queued operations are sent to the backend and evaluated against the latest persisted state.
+
+### 3. Field-Level Three-Way Conflict Resolution
+
+A central design decision in SyncLayer is to use different synchronization strategies for documents and structured records.
+
+For tasks and projects, SyncLayer compares three versions:
+
+1. **Base state** — the version the client originally observed.
+2. **Local state** — the user's changes made locally.
+3. **Remote state** — the latest version persisted by the server.
+
+The merge process evaluates changes at the field level rather than replacing the entire record.
+
+For example:
+
+| Field | Base | Local Change | Remote Change | Merge Outcome |
+|---|---|---|---|---|
+| Title | API Integration | API Refactoring | Unchanged | Local change can be applied |
+| Priority | Medium | Unchanged | High | Remote change is retained |
+| Due date | 10 Dec | 12 Dec | Unchanged | Local change can be applied |
+| Status | In Progress | Completed | Blocked | Same-field conflict |
+
+Changes to independent fields can be merged automatically. When both sides modify the same field differently, the backend returns conflict information so the competing values can be handled explicitly.
+
+### 4. Honest Synchronization State
+
+A local update is not the same as a server-persisted update.
+
+SyncLayer distinguishes between local persistence, queued work, active synchronization, confirmed persistence, and conflict or failure states.
+
+| State | Meaning |
+|---|---|
+| **Local** | The change has been saved locally. |
+| **Pending** | The change is waiting to be sent to the server. |
+| **Syncing** | The synchronization request is being processed. |
+| **Synced** | The backend has confirmed successful persistence. |
+| **Conflict** | Concurrent changes require explicit handling. |
+| **Failed** | The operation could not be completed and may require retry or intervention. |
+
+The interface reports **Synced** only after the backend confirms persistence. An optimistic local update alone is not treated as proof of successful synchronization.
+
+### 5. Workspace-Level Multi-Tenancy and RBAC
+
+SyncLayer uses workspace-scoped data isolation and role-based access control.
+
+The workspace roles are:
+
+| Role | General Access |
+|---|---|
+| **Owner** | Full workspace control |
+| **Admin** | Workspace administration within granted permissions |
+| **Member** | Collaborative workspace operations |
+| **Viewer** | Read-only access to permitted resources |
+
+Authorization is enforced server-side across REST endpoints, WebSocket room joins, project and task operations, search queries, and file access. The frontend is not treated as the security boundary.
+
+### 6. Authentication and Account Security
+
+The application includes multiple layers of authentication and session protection:
+
+- Password hashing using Argon2/bcrypt support.
+- Short-lived JWT access tokens.
+- HTTP-only refresh-token cookies.
+- Refresh-token rotation.
+- Refresh-token reuse detection.
+- Token-family revocation.
+- TOTP-based two-factor authentication.
+- Recovery codes.
+- Request rate limiting.
+- CORS origin allowlisting.
+- Strict Content Security Policy and browser security headers.
+
+### 7. Background Processing
+
+Background work is separated from interactive API requests through a worker service and durable job queue.
+
+The worker handles:
+
+- Email outbox processing.
+- Task reminders.
+- Scheduled trash cleanup.
+
+### 8. File Storage
+
+SyncLayer supports configurable file storage using local persistent storage or S3-compatible object storage. Storage configuration is managed through environment variables and the deployment profile.
+
+## Product Experience
+
+The workspace brings collaborative editing and project organization into one interface.
+
+| Collaborative Editor | Project Timeline | Dark Mode |
+|:---:|:---:|:---:|
+| ![Collaborative Editor](docs/images/editor.png) | ![Project Timeline](docs/images/timeline.png) | ![Dark Mode](docs/images/dark.png) |
+
+The project board is shown at the top of this README. The screenshots are stored in [`docs/images/`](docs/images/).
+
+## Architecture
+
+SyncLayer is organized as an npm workspaces monorepo. The application separates the browser client, reverse proxy, API and WebSocket gateway, persistent data stores, file storage, and background worker.
 
 ### System Topology
 
 ```text
 ┌──────────────────────────────────────────────────────────────────────┐
-│  React 18 SPA (Vite, TanStack Query, TipTap, Yjs CRDT, IndexedDB)    │
-│  └── Service Worker (Offline Asset Caching & Background Sync)        │
+│  CLIENT                                                              │
+│  React 18 SPA · Vite · TanStack Query · TipTap · Yjs · IndexedDB     │
+│  └── Service Worker: Offline Asset Caching & Background Sync         │
 └──────────────────────────────────┬───────────────────────────────────┘
                                    │ HTTPS + WSS
 ┌──────────────────────────────────▼───────────────────────────────────┐
-│  Reverse Proxy (nginx / Caddy TLS)                                   │
-│  └── Static Bundle Delivery, Strict CSP Headers, API/WS Routing      │
+│  REVERSE PROXY                                                       │
+│  nginx / Caddy TLS                                                   │
+│  └── Static Delivery · Security Headers · API & WebSocket Routing   │
 └──────────────────────────────────┬───────────────────────────────────┘
                                    │
 ┌──────────────────────────────────▼───────────────────────────────────┐
+│  APPLICATION                                                         │
 │  Node.js 22 / Express API & WebSocket Gateway                        │
-│  ├── REST API (Zod Validation, RBAC Middleware, Rate Limiting)       │
-│  └── WS Gateway (Yjs Binary Sync, Presence, Room Authorization)      │
-└───────────────┬──────────────────────────────────┬───────────────────┘
-                │                                  │
-┌───────────────▼───────────────┐  ┌───────────────▼───────────────────┐
-│  Redis                        │  │  MongoDB Replica Set              │
-│  ├── Ephemeral Presence       │  │  ├── Multi-Document Transactions  │
-│  └── Cross-Node Pub/Sub       │  │  ├── Yjs Update & Snapshot Store  │
-└───────────────────────────────┘  │  └── Durable Outbox Job Queue     │
-                                   └───────────────┬───────────────────┘
-                                                   │
-                 ┌─────────────────────────────────┼───────────────────┐
-                 │                                 │                   │
-┌────────────────▼──────────────┐  ┌───────────────▼───────────────────┐
-│  File Storage                 │  │  Background Worker Service        │
-│  └── Local Disk or S3-Compat  │  │  └── Email Outbox, Reminders,     │
-└───────────────────────────────┘  │      & Scheduled Trash Purge      │
-                                   └───────────────────────────────────┘
+│  ├── REST API: Zod Validation · RBAC · Rate Limiting                │
+│  └── WebSocket: Yjs Sync · Presence · Room Authorization             │
+└──────────────────┬────────────────────────────────┬──────────────────┘
+                   │                                │
+┌──────────────────▼──────────────┐  ┌──────────────▼──────────────────┐
+│  Redis                          │  │  MongoDB Replica Set            │
+│  ├── Ephemeral Presence         │  │  ├── Application Data            │
+│  └── Cross-Node Pub/Sub         │  │  ├── Yjs Updates & Snapshots      │
+└─────────────────────────────────┘  │  └── Durable Outbox Job Queue    │
+                                     └──────────────┬──────────────────┘
+                                                    │
+                         ┌──────────────────────────┼──────────────────┐
+                         │                          │                  │
+              ┌──────────▼──────────┐    ┌──────────▼──────────────┐
+              │ File Storage        │    │ Background Worker       │
+              │ Local Disk / S3     │    │ Email Outbox             │
+              │                     │    │ Reminders                │
+              │                     │    │ Scheduled Trash Purge   │
+              └─────────────────────┘    └─────────────────────────┘
 ```
 
-### How Sync & Conflict Resolution Work
+### Component Responsibilities
 
-1. **Rich-Text Documents (CRDTs):**  
-   Edits in the TipTap editor are encoded as Yjs binary state updates and immediately persisted to browser `IndexedDB`. When online, updates stream over an authenticated WebSocket room. Reconnecting clients exchange state vectors to merge divergent offline edits mathematically without conflicts.
-2. **Structured Entities — Tasks & Projects (Three-Way Merge):**  
-   Offline task mutations (status, priority, assignee, due date, title) are recorded in a client-side mutation queue alongside their base revision vector. On reconnect:
-   - Each mutation carries a client-generated `idempotencyKey` to prevent duplicate creation on network retries.
-   - The server compares the incoming payload against the base version and current database state at the **field level**.
-   - Disjoint field edits merge automatically; same-field collisions return structured conflict metadata so the user can inspect and resolve them explicitly.
+| Component | Responsibility |
+|---|---|
+| React SPA | Application interface and user interactions |
+| TanStack Query | Server-state fetching and caching |
+| TipTap | Rich-text editing interface |
+| Yjs | Shared collaborative document state |
+| IndexedDB | Browser-side document persistence |
+| Service Worker | Offline asset caching and background synchronization support |
+| Express | REST API and application business logic |
+| WebSocket Gateway | Real-time document synchronization and presence |
+| MongoDB | Persistent application data, document updates, snapshots, and durable jobs |
+| Redis | Ephemeral presence and cross-node Pub/Sub |
+| Background Worker | Email outbox, reminders, and scheduled cleanup |
+| nginx / Caddy | Static delivery, reverse proxy, security headers, and TLS |
+| File Storage | Local disk or S3-compatible object storage |
 
----
+## How Synchronization Works
+
+SyncLayer deliberately uses separate synchronization models for collaborative documents and structured application entities.
+
+### Document Synchronization: Yjs CRDT
+
+```text
+       USER A                         USER B
+          │                              │
+          ▼                              ▼
+     TipTap Editor                  TipTap Editor
+          │                              │
+          ▼                              ▼
+       Yjs State                      Yjs State
+          │                              │
+          ▼                              ▼
+       IndexedDB                      IndexedDB
+          │                              │
+          └────────────┐  ┌──────────────┘
+                       ▼  ▼
+                    WebSocket
+                        │
+                        ▼
+                 Sync Gateway
+                        │
+                        ▼
+                     MongoDB
+                        │
+                        ▼
+              Persisted Yjs Updates
+```
+
+**Lifecycle:**
+
+1. A user edits a document in TipTap.
+2. The edit updates the shared Yjs document state.
+3. The local document state is persisted through IndexedDB.
+4. When online, updates are transmitted through an authenticated WebSocket room.
+5. The server processes and persists document updates.
+6. Connected collaborators receive the corresponding changes.
+7. Reconnecting clients exchange state vectors and reconcile divergent document states.
+
+Yjs provides the CRDT data model used to merge concurrent document updates. The application is responsible for transport, persistence, authorization, and lifecycle management.
+
+### Structured Data Synchronization: Mutation Outbox
+
+```text
+             User Action
+                  │
+                  ▼
+             Local Update
+                  │
+                  ▼
+            Mutation Outbox
+                  │
+          Network Available?
+             /         \
+           No           Yes
+           │             │
+           ▼             ▼
+      Retain Locally  Send Mutation
+                         │
+                         ▼
+                  Idempotency Check
+                         │
+                         ▼
+                  Revision Comparison
+                         │
+                         ▼
+                   Three-Way Merge
+                         │
+                   ┌─────┴─────┐
+                   │           │
+                   ▼           ▼
+               Auto Merge  Same-Field Conflict
+                   │           │
+                   ▼           ▼
+                Persist    Return Conflict Data
+                   │           │
+                   └─────┬─────┘
+                         ▼
+                  Server Response
+                         │
+                         ▼
+                  Update Sync State
+```
+
+**Lifecycle:**
+
+1. The user changes a task or project field.
+2. The client records the mutation in its persistent outbox.
+3. The mutation carries a client-generated `idempotencyKey` and base revision information.
+4. On reconnection, the client sends pending mutations to the backend.
+5. The server checks the idempotency key and compares the base, local, and current remote values.
+6. Independent field changes are merged.
+7. Same-field conflicts are returned as structured conflict metadata.
+8. The client updates its local state based on the server response.
+
+This approach is designed to avoid duplicate creates and prevent unrelated field changes from overwriting one another.
+
+## Security & Multi-Tenancy
+
+Security is enforced across the application rather than being limited to the user interface.
+
+### Authentication and Session Lifecycle
+
+- Password hashing with Argon2/bcrypt support.
+- Short-lived JWT access tokens.
+- HTTP-only rotating refresh tokens.
+- Refresh-token reuse detection.
+- Token-family revocation.
+
+### Two-Factor Authentication
+
+- RFC 6238-compatible TOTP support.
+- Recovery codes.
+
+### Authorization Enforcement
+
+- Workspace-scoped data access.
+- Membership and role verification.
+- Project-level access checks.
+- Resource authorization in service-layer operations.
+- WebSocket room authorization.
+- Search access restrictions.
+- File access restrictions.
+
+### Transport and Browser Hardening
+
+- Strict Content Security Policy.
+- `X-Frame-Options: DENY`.
+- `X-Content-Type-Options: nosniff`.
+- CORS allowlisting.
+- Request rate limiting.
+- HTTPS-enabled production profile.
+
+## Technology Stack
+
+| Layer | Technologies |
+|---|---|
+| Language | TypeScript, JavaScript |
+| Frontend | React 18, Vite |
+| Styling | Tailwind CSS |
+| Server State | TanStack Query |
+| Rich-Text Editor | TipTap |
+| Collaboration | Yjs, `y-indexeddb`, `y-websocket` |
+| Browser Persistence | IndexedDB |
+| Offline Support | Service Workers |
+| Backend | Node.js 22, Express |
+| Validation | Zod |
+| Real-Time Communication | WebSockets (`ws`) |
+| Database | MongoDB Replica Set |
+| Cache and Messaging | Redis |
+| File Storage | Local Disk, S3-Compatible Storage |
+| Reverse Proxy | nginx |
+| TLS | Caddy |
+| Containers | Docker, Docker Compose |
+| Monorepo | npm Workspaces |
+| Unit and Integration Testing | Vitest |
+| End-to-End Testing | Playwright |
 
 ## Repository Structure
 
-SyncLayer is organized as an npm workspaces monorepo:
+SyncLayer is maintained as an npm workspaces monorepo.
 
 ```text
 SyncLayer/
 ├── apps/
-│   ├── api/                 # Node 22 + Express REST API, WebSocket gateway & background worker
-│   └── web/                 # React 18 SPA, TipTap/Yjs editor, IndexedDB store & service worker
+│   ├── api/                  # Node.js API, WebSocket gateway & worker
+│   └── web/                  # React SPA, TipTap/Yjs, IndexedDB & service worker
+│
 ├── packages/
-│   └── shared/              # Shared TypeScript types, Zod validation schemas & RBAC permission matrix
+│   └── shared/               # Shared types, Zod schemas & RBAC definitions
+│
 ├── infrastructure/
-│   └── docker/              # Multi-stage Dockerfiles, nginx configs & Caddy TLS reverse proxy
-├── scripts/                 # Environment secret generator, backup/restore & operational utilities
-├── docs/                    # Architecture Decision Records (ADRs), specs, diagrams & final reports
-├── docker-compose.yml       # Local full-stack 6-service orchestration
-├── docker-compose.prod.yml  # Production HTTPS/TLS stack configuration
-└── START-SyncLayer.bat      # One-click Windows + WSL2 Docker launcher
+│   └── docker/               # Dockerfiles, nginx configs & Caddy proxy
+│
+├── scripts/                  # Environment, backup, restore & operations
+│
+├── docs/
+│   ├── 01-PRODUCT/
+│   ├── 15-OPERATIONS/
+│   ├── 17-FINAL-REPORTS/
+│   └── images/
+│
+├── docker-compose.yml        # Local full-stack orchestration
+├── docker-compose.prod.yml   # Production HTTPS/TLS profile
+├── docker-compose.s3.yml     # S3-compatible storage profile
+├── docker-compose.test.yml   # Test environment
+│
+├── START-SyncLayer.bat       # Windows + WSL2 launcher
+├── package.json
+├── package-lock.json
+├── tsconfig.base.json
+├── CHANGELOG.md
+├── KNOWN_LIMITATIONS.md
+└── README.md
 ```
-
----
 
 ## Quick Start
 
+Docker Compose is the recommended way to run the complete application stack.
+
 ### Prerequisites
 
-- **Docker Engine** with **Docker Compose v2** (recommended)
-- *Or* **Node.js 22+** and **npm 10+** for local standalone execution
+| Requirement | Version |
+|---|---|
+| Node.js | 22+ |
+| npm | 10+ |
+| Docker Engine | 24+ recommended |
+| Docker Compose | V2 |
 
-### Option 1: Docker Compose (Recommended — Full 6-Service Stack)
+For the full containerized stack, Docker Engine and Docker Compose V2 are required.
 
-**Windows (Docker Engine in WSL2):**
-```powershell
-node scripts\make-env.mjs     # One-time setup: generates .env with cryptographically random secrets
-.\START-SyncLayer.bat         # Builds containers, waits for health checks, opens http://localhost:18080
+### Option 1: Docker Compose (Recommended)
+
+Clone the repository:
+
+```bash
+git clone https://github.com/TheOneAbovELL/SyncLayer.git
+cd SyncLayer
 ```
 
-**Linux / macOS / Any Docker Host:**
+Generate the environment configuration:
+
+```bash
+node scripts/make-env.mjs
+```
+
+#### Windows (Docker Engine in WSL2)
+
+```powershell
+node scripts\make-env.mjs
+.\START-SyncLayer.bat
+```
+
+The launcher builds and starts the containers, waits for health checks, and opens:
+
+```text
+http://localhost:18080
+```
+
+#### Linux / macOS / Other Docker Hosts
+
 ```bash
 node scripts/make-env.mjs
 docker compose up -d --build --wait
 ```
 
-Once healthy, navigate to **`http://localhost:18080`**, register an account, and click **Explore a sample workspace** to load pre-populated projects, documents, and tasks.
+Check service status:
 
-### Option 2: Local Development (Without Docker)
+```bash
+docker compose ps
+```
 
-Run the API and frontend directly with Node 22 (automatically provisions an ephemeral in-memory MongoDB replica set):
+Follow service logs:
+
+```bash
+docker compose logs -f
+```
+
+Open **[http://localhost:18080](http://localhost:18080)**, register an account, and select **Explore a sample workspace** to load sample projects, documents, and tasks.
+
+### Option 2: Local Development Without Docker
+
+For local development with Node.js 22+:
 
 ```bash
 npm install
-npm run dev:api   # Starts Express API + WebSocket server
-npm run dev:web   # Starts Vite dev server with HMR
 ```
+
+Start the API in one terminal:
+
+```bash
+npm run dev:api
+```
+
+Start the frontend in another terminal:
+
+```bash
+npm run dev:web
+```
+
+The local development setup automatically provisions an ephemeral in-memory MongoDB replica set.
+
+> **Note:** The in-memory database is intended for local development and evaluation. Its data is temporary; use the Docker Compose setup when persistent data is required.
 
 ### Production Deployment (HTTPS)
 
-For production deployments with automated TLS certificate management via Caddy, hardened environment variables, and persistent volume mounts, use [`docker-compose.prod.yml`](docker-compose.prod.yml) and follow the [Deployment Guide](docs/15-OPERATIONS/DEPLOYMENT-GUIDE.md).
+For production-oriented deployment, use the HTTPS/TLS Compose profile:
 
----
+```bash
+docker compose \
+  -f docker-compose.yml \
+  -f docker-compose.prod.yml \
+  up -d --build --wait
+```
 
-## Security & Multi-Tenancy
+Configure the domain and required environment variables before starting the production profile. Caddy handles TLS certificate management when the domain and server configuration are correctly set up.
 
-- **Authentication & Session Lifecycle:** Passwords hashed with Argon2/bcrypt; short-lived JWT access tokens paired with HTTP-only rotating refresh tokens. Detecting a previously used refresh token triggers immediate revocation of the entire token family.
-- **Two-Factor Authentication:** RFC 6238 TOTP support with recovery codes.
-- **Authorization Enforcement:** Every resource query filters by `workspaceId` and verifies membership roles (`Owner`, `Admin`, `Member`, `Viewer`) at the service layer across HTTP routes, WebSocket room joins, search queries, and signed file downloads.
-- **Transport & Browser Hardening:** Strict `Content-Security-Policy`, `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, CORS allowlisting, and request rate limiting.
+See the [Deployment Guide](docs/15-OPERATIONS/DEPLOYMENT-GUIDE.md) for the complete procedure.
 
----
+## Environment Configuration
+
+Generate the initial `.env` file:
+
+```bash
+node scripts/make-env.mjs
+```
+
+The generator creates environment configuration with randomly generated secrets.
+
+Depending on the selected deployment profile, configuration covers:
+
+| Category | Purpose |
+|---|---|
+| Application | Public URL and allowed origins |
+| Authentication | Token and session secrets |
+| Database | MongoDB connection |
+| Cache and messaging | Redis connection |
+| Email | SMTP host, port, credentials, and sender |
+| File storage | Local or S3-compatible storage |
+| Deployment | Domain, HTTPS, and production settings |
+
+**Security guidance:**
+
+- Do not commit `.env` files or credentials.
+- Use unique, strong secrets for each environment.
+- Do not expose server secrets in frontend configuration.
+- Restrict CORS to trusted origins.
+- Keep database and Redis services off public interfaces.
+- Use HTTPS for production deployments.
+- Store production secrets using an appropriate secret-management solution.
+
+Refer to the deployment documentation for the exact variables required by each profile.
 
 ## Testing & Verification
 
-Run the full static analysis, unit/integration test suite, production build, and Playwright end-to-end tests:
+SyncLayer includes static checks, automated tests, production builds, and browser-level end-to-end tests.
 
-```powershell
-# Type-checking, linting, unit/integration tests, and production bundle verification
-npm run typecheck ; npm run lint ; npm test ; npm run build
+### Run the Checks
 
-# End-to-end browser tests (offline transitions, multi-tab CRDT sync, conflict resolution)
+Type checking:
+
+```bash
+npm run typecheck
+```
+
+Linting:
+
+```bash
+npm run lint
+```
+
+Unit and integration tests:
+
+```bash
+npm test
+```
+
+Production build:
+
+```bash
+npm run build
+```
+
+End-to-end tests:
+
+```bash
 npm run e2e -w @synclayer/web
 ```
 
-For verified test coverage metrics, benchmark results, and documented edge cases, review the [Final Engineering Delivery Report](docs/17-FINAL-REPORTS/FINAL-ENGINEERING-DELIVERY-REPORT.md) and [Known Limitations](KNOWN_LIMITATIONS.md).
+On PowerShell, the checks can also be run sequentially:
 
----
+```powershell
+npm run typecheck
+npm run lint
+npm test
+npm run build
+npm run e2e -w @synclayer/web
+```
+
+### What the Test Suite Covers
+
+The documented verification suite includes checks for:
+
+- TypeScript and static analysis.
+- API and web application behavior.
+- Authentication and authorization flows.
+- Offline transitions.
+- Multi-tab collaborative document synchronization.
+- Structured-data conflict resolution.
+- Production build output.
+- Browser-level application behavior.
+- Docker smoke tests.
+- HTTPS profile behavior.
+- Backup and restoration workflows.
+
+For exact test counts, benchmark methodology, measured results, and verification boundaries, consult the [Final Engineering Delivery Report](docs/17-FINAL-REPORTS/FINAL-ENGINEERING-DELIVERY-REPORT.md).
+
+> **Verification note:** Test results are environment- and version-specific. Passing local or automated tests should not be interpreted as proof of production-scale reliability or a guarantee under every deployment condition.
+
+## Operations & Deployment
+
+The repository includes operational configuration and documentation for running and maintaining SyncLayer.
+
+### Docker Compose Profiles
+
+| File | Purpose |
+|---|---|
+| `docker-compose.yml` | Local full-stack application |
+| `docker-compose.prod.yml` | Production-oriented HTTPS/TLS configuration |
+| `docker-compose.s3.yml` | S3-compatible storage configuration |
+| `docker-compose.test.yml` | Test environment |
+
+### Operational Capabilities
+
+- Container health checks.
+- Persistent database and storage volumes.
+- Background worker processing.
+- Backup and restore scripts.
+- nginx reverse proxy.
+- Caddy-based TLS configuration.
+- Configurable local or S3-compatible file storage.
+
+### Backup and Restore
+
+The repository provides operational scripts for database backup and restoration.
+
+Before running either operation, review the [Operational Handover](docs/17-FINAL-REPORTS/FINAL-HANDOVER.md) for the correct procedure and environment-specific requirements.
+
+## Known Limitations & Verification Boundaries
+
+SyncLayer's engineering documentation records both verified behavior and areas that have not yet been validated.
+
+A local test environment is not equivalent to a public production deployment. In particular, claims about production-scale availability, multi-instance behavior, and external infrastructure integrations should be evaluated against the documented verification scope.
+
+Review [`KNOWN_LIMITATIONS.md`](KNOWN_LIMITATIONS.md) for the current list of constraints and the [Final Engineering Delivery Report](docs/17-FINAL-REPORTS/FINAL-ENGINEERING-DELIVERY-REPORT.md) for the verification matrix.
+
+This distinction is intentional: the project documents what has been tested rather than presenting unverified deployment scenarios as proven guarantees.
 
 ## Documentation
 
+The repository includes detailed documentation covering product scope, architecture, deployment, operations, and engineering verification.
+
 | Document | Description |
-| :--- | :--- |
-| **[Master Guide (PDF)](docs/17-FINAL-REPORTS/SyncLayer_v1.1.0_Master_Guide.pdf)** | Comprehensive walkthrough of product design, system architecture, trade-offs, code tour, and demo script. |
-| **[Operational Handover](docs/17-FINAL-REPORTS/FINAL-HANDOVER.md)** | Runbooks for starting, stopping, monitoring, backing up, and restoring the production stack. |
-| **[Deployment Guide](docs/15-OPERATIONS/DEPLOYMENT-GUIDE.md)** | Step-by-step instructions for HTTPS setup, environment configuration, and S3 storage integration. |
-| **[V1.1 Product Analysis](docs/01-PRODUCT/V1.1-PRODUCT-ANALYSIS.md)** | Scope decisions, implemented features, and architectural rationale for deferred items. |
-| **[Final Engineering Delivery Report](docs/17-FINAL-REPORTS/FINAL-ENGINEERING-DELIVERY-REPORT.md)** | Verification matrix detailing tested guarantees and residual constraints. |
+|---|---|
+| **[Master Guide (PDF)](docs/17-FINAL-REPORTS/SyncLayer_v1.1.0_Master_Guide.pdf)** | Product walkthrough, architecture, design decisions, code tour, demo script, and interview preparation |
+| **[Operational Handover](docs/17-FINAL-REPORTS/FINAL-HANDOVER.md)** | Starting, stopping, monitoring, backing up, and restoring the application |
+| **[Deployment Guide](docs/15-OPERATIONS/DEPLOYMENT-GUIDE.md)** | HTTPS setup, environment configuration, and S3 storage integration |
+| **[V1.1 Product Analysis](docs/01-PRODUCT/V1.1-PRODUCT-ANALYSIS.md)** | Product scope, implementation decisions, and deferred functionality |
+| **[Final Engineering Delivery Report](docs/17-FINAL-REPORTS/FINAL-ENGINEERING-DELIVERY-REPORT.md)** | Test evidence, performance measurements, verification matrix, and residual constraints |
+| **[Known Limitations](KNOWN_LIMITATIONS.md)** | Current documented limitations |
+| **[Changelog](CHANGELOG.md)** | Project change history |
 
----
+## Contributing
 
-## Tech Stack
+Contributions, bug reports, and technical suggestions are welcome.
 
-- **Frontend:** TypeScript, React 18, Vite, Tailwind CSS, TanStack Query, TipTap, Yjs (`y-indexeddb`, `y-websocket`), Service Workers
-- **Backend:** Node.js 22, Express, WebSockets (`ws`), Zod, MongoDB (Replica Set), Redis
-- **Infrastructure & Tooling:** Docker Compose, nginx, Caddy, Vitest, Playwright, npm Workspaces
+Before proposing a change:
 
----
+1. Review the existing product and engineering documentation.
+2. Understand the affected application area and its dependencies.
+3. Follow the existing TypeScript and repository conventions.
+4. Run the relevant checks and tests.
+5. Include appropriate tests for behavior changes.
+6. Update documentation when a change affects setup, architecture, or user-facing behavior.
+
+For bugs and feature proposals, open an issue in the [GitHub repository](https://github.com/TheOneAbovELL/SyncLayer).
 
 ## License
 
-This project is open source and available under the [MIT License](LICENSE).
+SyncLayer is open source and distributed under the [MIT License](LICENSE).
+
+---
+
+<div align="center">
+
+### SyncLayer
+
+**Reliable collaboration, regardless of connectivity.**
+
+Offline-first by design. Real-time by nature. Conflict-aware by default.
+
+[GitHub Repository](https://github.com/TheOneAbovELL/SyncLayer)
+
+</div>
+'''
+
+out = Path("/mnt/data/README.md")
+pypandoc.convert_text(readme, "md", format="md", outputfile=str(out), extra_args=["--standalone"])
+print(f"Created {out} ({out.stat().st_size:,} bytes)")
